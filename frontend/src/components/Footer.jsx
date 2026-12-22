@@ -53,18 +53,6 @@ export default function Footer({ settings, navigation, announcements }) {
             <li className="flex gap-3"><Phone size={16} className="text-brand-500 mt-0.5 shrink-0" /><span>{settings?.contact_phone || '+1 (000) 000-0000'}</span></li>
           </ul>
         </div>
-
-        <div>
-          <h4 className="text-white font-semibold text-base mb-4">Latest Updates</h4>
-          <ul className="space-y-3">
-            {(announcements && announcements.length ? announcements : [{ title: 'Welcome to S3 Publications', publish_date: new Date().toISOString() }]).slice(0, 3).map((a, i) => (
-              <li key={a.id || i} className="text-sm">
-                <p className="text-gray-300 line-clamp-2">{a.title}</p>
-                <p className="text-xs text-gray-500 mt-1">{a.publish_date ? new Date(a.publish_date).toLocaleDateString() : ''}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
       <div className="border-t border-gray-800">
         <div className="container-page py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
