@@ -1,0 +1,30 @@
+const fs = require('fs');
+const path = require('path');
+const { pool } = require('../config/db');
+const { runPublisherPoliciesMigration } = require('./publisherPoliciesMigration');
+const { runJournalSidebarMigration } = require('./journalSidebarMigration');
+
+async function run() {
+  const sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+  const conn = await pool.getConnection();
+  try {
+    console.log('Running migrations...');
+    await conn.query(sql);
+    console.log('Base schema migration completed.');
+  } finally {
+    conn.release();
+  }
+
+  try {
+    await runPublisherPoliciesMigration();
+    await runJournalSidebarMigration();
+    console.log('Migrations completed successfully.');
+  } finally {
+    await pool.end();
+  }
+}
+
+run().catch((err) => {
+  console.error('Migration failed:', err.message);
+  process.exit(1);
+});

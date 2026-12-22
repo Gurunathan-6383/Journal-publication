@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/userController');
+const { authenticate, authorize } = require('../middleware/auth');
+router.use(authenticate);
+router.get('/roles', ctrl.roles);
+router.get('/', authorize('Super Admin', 'Admin'), ctrl.list);
+router.post('/', authorize('Super Admin', 'Admin'), ctrl.create);
+router.put('/:id', authorize('Super Admin', 'Admin'), ctrl.update);
+router.delete('/:id', authorize('Super Admin'), ctrl.remove);
+module.exports = router;

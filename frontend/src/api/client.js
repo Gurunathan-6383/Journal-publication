@@ -1,0 +1,42 @@
+import axios from 'axios';
+
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
+const api = axios.create({
+  baseURL: API_BASE,
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('s3_admin_token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    if (err?.response?.status === 401) {
+      const url = err?.config?.url || '';
+      // Only auto-logout for admin endpoints
+      if (url.startsWith('/admin') || url.startsWith('/auth/me') || url.includes('/admin/')) {
+        localStorage.removeItem('s3_admin_token');
+        localStorage.removeItem('s3_admin_user');
+        if (window.location.pathname.startsWith('/admin') && window.location.pathname !== '/admin/login') {
+          window.location.href = '/admin/login';
+        }
+      }
+    }
+    return Promise.reject(err);
+  }
+);
+
+export default api;
+
+export function assetUrl(path) {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  const base = (import.meta.env.VITE_API_URL || '/api').replace(/\/api\/?$/, '');
+  // When using proxy (base is empty-ish), just return path
+  if (!base || base === '') return path;
+  return `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+}

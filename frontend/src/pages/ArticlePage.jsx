@@ -1,0 +1,131 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Calendar, Download, ArrowLeft, FileText, Tag } from 'lucide-react';
+import api, { assetUrl } from '../api/client';
+import Seo from '../components/Seo';
+import Loading from '../components/ui/Loading';
+
+export default function ArticlePage() {
+  const { slug, articleSlug } = useParams();
+  const [article, setArticle] = useState(null);
+  const [related, setRelated] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    setLoading(true);
+    api.get(`/public/articles/${articleSlug}`)
+      .then((res) => { setArticle(res.data.article); setRelated(res.data.related || []); })
+      .catch((err) => setError(err?.response?.data?.message || 'Article not found.'))
+      .finally(() => setLoading(false));
+  }, [articleSlug]);
+
+  if (loading) return <Loading text="Loading article..." />;
+  if (error || !article) {
+    return <div className="container-page py-20 text-center"><h1 className="text-2xl font-bold">Article not found</h1><p className="text-gray-600 mt-2">{error}</p><Link to={`/journals/${slug}`} className="btn-primary mt-6">Back to Journal</Link></div>;
+  }
+
+  const doiUrl = article.doi ? (article.doi.startsWith('http') ? article.doi : `https://doi.org/${article.doi}`) : null;
+
+  return (
+    <div>
+      <Seo title={article.title} description={(article.abstract || '').replace(/<[^>]+>/g, '').slice(0, 160)} />
+      <section className="bg-orange-50/60 border-b border-orange-100 py-10">
+        <div className="container-page">
+          <Link to={`/journals/${article.journal_slug || slug}`} className="inline-flex items-center gap-2 text-sm text-brand-600 font-medium hover:text-brand-700 mb-4">
+            <ArrowLeft size={16} /> Back to {article.journal_name || 'Journal'}
+          </Link>
+          <div className="flex flex-wrap gap-3 mb-4">
+            <span className="inline-flex px-3 py-1 rounded-full bg-brand-500 text-white text-xs font-semibold">{article.article_type || 'Research Article'}</span>
+            <span className="inline-flex px-3 py-1 rounded-full bg-white border border-gray-200 text-gray-700 text-xs font-semibold">{article.journal_name}</span>
+          </div>
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight max-w-5xl">{article.title}</h1>
+          <div className="mt-5 text-gray-700">
+            {article.authors?.length > 0 ? (
+              <div className="space-y-1">
+                <p className="font-medium">{article.authors.map(a => a.name).join(', ')}</p>
+                <div className="text-sm text-gray-600 space-y-1">
+                  {article.authors.filter(a => a.affiliation).map((a, i) => <p key={i}><span className="font-medium">{a.name}:</span> {a.affiliation}</p>)}
+                </div>
+              </div>
+            ) : <p className="text-gray-600">Author information not available.</p>}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 bg-white">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-10 items-start">
+          <div>
+            <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Article Information</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                {article.volume_number && <div><span className="text-gray-500 block">Volume</span><span className="font-medium text-gray-900">{article.volume_number}{article.volume_year ? ` (${article.volume_year})` : ''}</span></div>}
+                {article.issue_number && <div><span className="text-gray-500 block">Issue</span><span className="font-medium text-gray-900">{article.issue_number}</span></div>}
+                {article.pages && <div><span className="text-gray-500 block">Pages</span><span className="font-medium text-gray-900">{article.pages}</span></div>}
+                {doiUrl && <div><span className="text-gray-500 block">DOI</span><a href={doiUrl} target="_blank" rel="noreferrer" className="font-medium text-brand-600 hover:underline break-all">{article.doi}</a></div>}
+                {article.received_date && <div><span className="text-gray-500 block">Received</span><span className="font-medium text-gray-900">{new Date(article.received_date).toLocaleDateString()}</span></div>}
+                {article.accepted_date && <div><span className="text-gray-500 block">Accepted</span><span className="font-medium text-gray-900">{new Date(article.accepted_date).toLocaleDateString()}</span></div>}
+                {article.published_date && <div><span className="text-gray-500 block">Published</span><span className="font-medium text-gray-900">{new Date(article.published_date).toLocaleDateString()}</span></div>}
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">Abstract</h2>
+              {article.abstract ? (
+                <div className="prose-content text-gray-700 leading-8" dangerouslySetInnerHTML={{ __html: article.abstract }} />
+              ) : (
+                <p className="text-gray-500">Abstract not available.</p>
+              )}
+            </div>
+
+            {article.keywords && (
+              <div className="mt-8">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2"><Tag size={18} className="text-brand-500" /> Keywords</h3>
+                <div className="flex flex-wrap gap-2">
+                  {article.keywords.split(',').map((k, i) => k.trim()).filter(Boolean).map((k, i) => (
+                    <span key={i} className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-full text-sm border border-gray-200">{k}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-8 flex flex-wrap gap-4">
+              {article.pdf_path && (
+                <a href={assetUrl(article.pdf_path)} target="_blank" rel="noreferrer" className="btn-primary">
+                  <Download size={18} /> Download PDF
+                </a>
+              )}
+              {doiUrl && (
+                <a href={doiUrl} target="_blank" rel="noreferrer" className="btn-outline">
+                  <FileText size={18} /> View DOI
+                </a>
+              )}
+            </div>
+          </div>
+
+          <aside className="space-y-6">
+            <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+              <h3 className="font-bold text-gray-900 mb-3">Journal</h3>
+              <p className="text-gray-700 font-medium">{article.journal_name}</p>
+              {article.issn_print && <p className="text-sm text-gray-500 mt-2">ISSN (Print): {article.issn_print}</p>}
+              {article.issn_online && <p className="text-sm text-gray-500">ISSN (Online): {article.issn_online}</p>}
+              <Link to={`/journals/${article.journal_slug || slug}`} className="inline-flex items-center gap-2 text-brand-600 font-semibold text-sm mt-4 hover:text-brand-700">View Journal <ArrowLeft size={14} className="rotate-180" /></Link>
+            </div>
+            {related.length > 0 && (
+              <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                <h3 className="font-bold text-gray-900 mb-3">Related Articles</h3>
+                <ul className="space-y-3">
+                  {related.map(r => (
+                    <li key={r.id} className="text-sm">
+                      <Link to={`/journals/${r.journal_slug}/article/${r.slug}`} className="text-gray-700 hover:text-brand-600 leading-6 block">{r.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
+        </div>
+      </section>
+    </div>
+  );
+}

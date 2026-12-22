@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/reviewAssignmentController');
+const { authenticate } = require('../middleware/auth');
+router.use(authenticate);
+router.get('/', ctrl.list);
+router.post('/', ctrl.create);
+router.put('/:id', ctrl.update);
+router.delete('/:id', ctrl.remove);
+router.get('/:id/comments', ctrl.listComments);
+module.exports = router;

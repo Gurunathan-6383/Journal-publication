@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/homeSectionController');
+const { authenticate } = require('../middleware/auth');
+const { uploadImage } = require('../middleware/upload');
+router.use(authenticate);
+router.get('/', ctrl.list);
+router.post('/', uploadImage.single('image'), ctrl.create);
+router.put('/:id', uploadImage.single('image'), ctrl.update);
+router.delete('/:id', ctrl.remove);
+module.exports = router;

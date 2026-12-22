@@ -1,0 +1,27 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/publicController');
+const policyCtrl = require('../controllers/policyController');
+const { uploadDocument } = require('../middleware/upload');
+
+router.get('/settings', ctrl.getSettings);
+router.get('/home', ctrl.getHome);
+router.get('/journals', ctrl.listJournals);
+router.get('/journals/:slug', ctrl.getJournalBySlug);
+router.get('/journals/:slug/page/:pageSlug', ctrl.getJournalPage);
+router.get('/articles/:slug', ctrl.getArticleBySlug);
+
+// Publisher policies (dynamic)
+router.get('/publisher-policies', policyCtrl.getPublicPage);
+router.get('/publisher-policies/captcha', policyCtrl.generateCaptcha);
+router.post('/publisher-policies/enquiry', policyCtrl.submitEnquiry);
+// Backward-compatible policy endpoints
+router.get('/policies', policyCtrl.getPublicPage);
+router.get('/policies/:slug', policyCtrl.getPublicPolicy);
+
+router.get('/announcements', ctrl.listAnnouncements);
+router.post('/submissions', uploadDocument.single('manuscript_file'), ctrl.createSubmission);
+router.get('/track-submission', ctrl.trackSubmission);
+router.post('/editor-applications', uploadDocument.single('cv_file'), ctrl.createEditorApplication);
+router.post('/contact', ctrl.createContactEnquiry);
+
+module.exports = router;
