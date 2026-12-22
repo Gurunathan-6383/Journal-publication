@@ -57,11 +57,6 @@ export default function Footer({ settings, navigation, announcements }) {
       <div className="border-t border-gray-800">
         <div className="container-page py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
           <p>{settings?.footer_copyright || `© ${new Date().getFullYear()} ${siteName}. All rights reserved.`}</p>
-          <div className="flex items-center gap-4">
-            <Link to="/policies" className="hover:text-brand-400">Policies</Link>
-            <Link to="/contact" className="hover:text-brand-400">Contact</Link>
-            <Link to="/admin/login" className="hover:text-brand-400">Admin</Link>
-          </div>
         </div>
       </div>
     </footer>
