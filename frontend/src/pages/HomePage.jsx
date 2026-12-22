@@ -166,110 +166,11 @@ export default function HomePage() {
           </div>
         </section>
       )}
-
-      {/* Journals */}
-      {(!journalsSection || journalsSection.is_active) && (
-        <section className="py-20 bg-gray-50 border-y border-gray-100">
-          <div className="container-page">
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
-              <div>
-                <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">Our Journals</p>
-                <h2 className="section-title">{journalsSection?.title || 'Explore Our Journals'}</h2>
-                <p className="section-subtitle">{journalsSection?.subtitle || 'Discover peer-reviewed journals across diverse research disciplines.'}</p>
-              </div>
-              <Link to="/journals" className="btn-outline shrink-0">View All Journals</Link>
-            </div>
-            {journals.length === 0 ? (
-              <div className="bg-white border border-dashed border-gray-300 rounded-xl p-10 text-center text-gray-500">
-                Journals will appear here once added from the Admin Panel.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-                {journals.slice(0, 6).map((j) => (
-                  <div key={j.id} className="bg-white rounded-xl border border-gray-200 shadow-soft overflow-hidden hover:shadow-md transition-shadow">
-                    <div className="h-52 bg-orange-50 border-b border-gray-100 flex items-center justify-center overflow-hidden">
-                      {j.cover_image ? (
-                        <img src={assetUrl(j.cover_image)} alt={j.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="text-center p-6">
-                          <BookOpen size={42} className="text-brand-400 mx-auto mb-3" />
-                          <p className="font-semibold text-gray-700 line-clamp-2">{j.name}</p>
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-6">
-                      <p className="text-xs font-semibold text-brand-600 uppercase tracking-wider mb-2">{j.subject_area || 'Academic Journal'}</p>
-                      <h3 className="text-xl font-bold text-gray-900 line-clamp-2 min-h-[3.5rem]">{j.name}</h3>
-                      <div className="mt-3 space-y-1 text-sm text-gray-600">
-                        {j.issn_print && <p><span className="font-medium text-gray-700">ISSN (Print):</span> {j.issn_print}</p>}
-                        {j.issn_online && <p><span className="font-medium text-gray-700">ISSN (Online):</span> {j.issn_online}</p>}
-                      </div>
-                      <p className="mt-3 text-sm text-gray-600 line-clamp-3 leading-6">{j.short_description || 'Explore this journal for more details about scope, editorial board, and published articles.'}</p>
-                      <Link to={`/journals/${j.slug}`} className="inline-flex items-center gap-2 mt-5 text-brand-600 font-semibold hover:text-brand-700">
-                        View Journal Details <ArrowRight size={16} />
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Latest Articles */}
-      {(!latestSection || latestSection.is_active) && (
-        <section className="py-20 bg-white">
-          <div className="container-page">
-            <div className="max-w-3xl mb-10">
-              <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">Latest Research</p>
-              <h2 className="section-title">{latestSection?.title || 'Latest Published Articles'}</h2>
-              <p className="section-subtitle">{latestSection?.subtitle || 'Recent peer-reviewed articles from our journals.'}</p>
-            </div>
-            {latestArticles.length === 0 ? (
-              <div className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-10 text-center text-gray-500">
-                Published articles will appear here once added from the Admin Panel.
-              </div>
-            ) : (
-              <div className="space-y-5">
-                {latestArticles.map((a) => (
-                  <article key={a.id} className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
-                    <div className="flex flex-wrap items-center gap-3 mb-3">
-                      <span className="inline-flex px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold border border-brand-100">
-                        {a.article_type || 'Research Article'}
-                      </span>
-                      <span className="text-sm text-gray-500">{a.journal_name}</span>
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-900 leading-snug">
-                      <Link to={`/journals/${a.journal_slug}/article/${a.slug}`} className="hover:text-brand-600 transition-colors">{a.title}</Link>
-                    </h3>
-                    <p className="mt-2 text-sm text-gray-600">
-                      {a.authors && a.authors.length ? a.authors.map(x => x.name).join(', ') : 'Author details available in article'}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-500">
-                      {a.volume_number && <span>Volume {a.volume_number}{a.issue_number ? `, Issue ${a.issue_number}` : ''}</span>}
-                      {a.published_date && <span className="inline-flex items-center gap-1"><Calendar size={14} /> Published: {new Date(a.published_date).toLocaleDateString()}</span>}
-                      {a.doi && <span>DOI: <a className="text-brand-600 hover:underline" href={a.doi.startsWith('http') ? a.doi : `https://doi.org/${a.doi}`} target="_blank" rel="noreferrer">{a.doi}</a></span>}
-                    </div>
-                    {a.abstract && <p className="mt-4 text-gray-600 leading-7 line-clamp-2">{a.abstract.replace(/<[^>]+>/g, '')}</p>}
-                    <div className="mt-5 flex flex-wrap gap-3">
-                      <Link to={`/journals/${a.journal_slug}/article/${a.slug}`} className="btn-secondary !py-2 !px-4 text-sm">Read More</Link>
-                      {a.pdf_path && <a href={assetUrl(a.pdf_path)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-brand-700 px-2"><Download size={16} /> Download PDF</a>}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
       {/* Why Publish */}
       {(!why || why.is_active) && (
         <section className="py-20 bg-orange-50/50 border-y border-orange-100">
           <div className="container-page">
             <div className="text-center max-w-3xl mx-auto mb-12">
-              <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">Why Choose Us</p>
               <h2 className="section-title">{why?.title || 'Why Publish With Us'}</h2>
               <p className="section-subtitle mx-auto">{why?.subtitle || 'A publishing experience built around quality, integrity, and author support.'}</p>
             </div>
@@ -296,7 +197,6 @@ export default function HomePage() {
         <section className="py-20 bg-white">
           <div className="container-page">
             <div className="text-center max-w-3xl mx-auto mb-12">
-              <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">How It Works</p>
               <h2 className="section-title">{process?.title || 'Publication Process'}</h2>
               <p className="section-subtitle mx-auto">{process?.subtitle || 'A clear and transparent path from submission to publication.'}</p>
             </div>
@@ -315,55 +215,6 @@ export default function HomePage() {
           </div>
         </section>
       )}
-
-      {/* Join as Editor */}
-      {(!joinEditor || joinEditor.is_active) && (
-        <section className="py-20 bg-gray-900 text-white">
-          <div className="container-page grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-            <div>
-              <p className="text-brand-400 font-semibold uppercase tracking-wider text-sm mb-3">Editorial Community</p>
-              <h2 className="text-3xl md:text-4xl font-bold text-white">{joinEditor?.title || 'Join Our Editorial Community'}</h2>
-              <p className="mt-5 text-gray-300 leading-8 text-lg">
-                {parseMaybe(joinEditor?.content)?.body || joinEditor?.subtitle || 'We welcome experienced researchers and academics to join our editorial boards and contribute to shaping quality scholarly publishing.'}
-              </p>
-            </div>
-            <div className="lg:text-right">
-              <Link to={joinEditor?.button_link || '/join-as-editor'} className="btn-primary">
-                {joinEditor?.button_text || 'Join as Editor'} <ArrowRight size={18} />
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Announcements */}
-      {(!annSection || annSection.is_active) && (
-        <section className="py-20 bg-white">
-          <div className="container-page">
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
-              <div>
-                <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">News & Updates</p>
-                <h2 className="section-title">{annSection?.title || 'Latest News & Announcements'}</h2>
-                <p className="section-subtitle">{annSection?.subtitle || 'Updates, calls for papers, and important announcements from S3 Publications.'}</p>
-              </div>
-            </div>
-            {announcements.length === 0 ? (
-              <div className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-10 text-center text-gray-500">Announcements will appear here once published.</div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {announcements.slice(0, 3).map((a) => (
-                  <div key={a.id} className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-                    <p className="text-xs font-semibold text-brand-600 uppercase tracking-wider">{a.publish_date ? new Date(a.publish_date).toLocaleDateString() : 'Announcement'}</p>
-                    <h3 className="mt-3 text-lg font-bold text-gray-900">{a.title}</h3>
-                    <p className="mt-2 text-gray-600 text-sm leading-7 line-clamp-4">{a.excerpt || (a.content || '').replace(/<[^>]+>/g, '').slice(0, 160)}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
       {/* Contact CTA */}
       {(!contactSection || contactSection.is_active) && (
         <section className="py-20 bg-gray-50 border-t border-gray-100">
