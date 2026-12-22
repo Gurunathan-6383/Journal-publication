@@ -16,7 +16,7 @@ export default function Footer({ settings, navigation, announcements }) {
 
   return (
     <footer className="bg-gray-950 text-gray-300">
-      <div className="container-page py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div className="container-page py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
         <div>
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-lg bg-brand-500 text-white flex items-center justify-center">
