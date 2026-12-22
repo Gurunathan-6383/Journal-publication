@@ -25,13 +25,13 @@ export default function Navbar({ settings, navigation }) {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200">
       <div className="container-page">
-        <div className="flex items-center justify-between min-h-[76px] gap-4">
+        <div className="flex items-center justify-between min-h-[76px] md:min-h-[96px] py-2 gap-4">
           <Link to="/" className="flex items-center gap-3 shrink-0">
             {logoPath ? (
-              <img src={assetUrl(logoPath)} alt={siteName} className="h-11 w-auto object-contain" />
+              <img src={assetUrl(logoPath)} alt={siteName} className="h-[60px] md:h-[80px] w-auto object-contain" />
             ) : (
-              <div className="w-11 h-11 rounded-lg bg-brand-500 text-white flex items-center justify-center shadow-sm">
-                <BookOpen size={22} />
+              <div className="w-[60px] h-[60px] md:w-[80px] md:h-[80px] rounded-lg bg-brand-500 text-white flex items-center justify-center shadow-sm">
+                <BookOpen size={28} />
               </div>
             )}
             <div className="leading-tight">
