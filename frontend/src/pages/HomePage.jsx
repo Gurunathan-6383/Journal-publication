@@ -57,9 +57,7 @@ export default function HomePage() {
     { title: 'Peer Review', description: 'Experts in the field evaluate your work and provide feedback.' },
     { title: 'Publication', description: 'Accepted articles are published and made accessible to readers.' },
   ];
-
   const heroExtra = parseMaybe(hero?.content) || {};
-
   return (
     <div>
       <Seo title="Home" description={settings.tagline || 'S3 Publications - Academic Journal Publishing Platform'} />
@@ -124,7 +122,6 @@ export default function HomePage() {
           </div>
         </section>
       )}
-
       {/* About */}
       {(!about || about.is_active) && (
         <section className="py-20 bg-white">
@@ -191,7 +188,6 @@ export default function HomePage() {
           </div>
         </section>
       )}
-
       {/* Process */}
       {(!process || process.is_active) && (
         <section className="py-20 bg-white">

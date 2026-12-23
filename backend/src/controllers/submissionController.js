@@ -1,25 +1,21 @@
 const { query } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
-const { parseReadCutoff } = require('../utils/notificationReadCutoff');
+const { markTableRead, safeUnreadCount } = require('../utils/notificationReadCutoff');
 
 exports.unreadCount = asyncHandler(async (req, res) => {
-  const rows = await query(
-    'SELECT COUNT(*) AS unreadCount FROM article_submissions WHERE is_read = 0'
-  );
-  res.json({ success: true, unreadCount: Number(rows[0]?.unreadCount || 0) });
+  const unreadCount = await safeUnreadCount('article_submissions');
+  res.json({ success: true, unreadCount });
 });
 
 exports.markAllRead = asyncHandler(async (req, res) => {
-  const before = parseReadCutoff(req.body);
   // article_submissions uses submitted_at (not created_at) as its creation timestamp.
-  if (before !== null) {
-    await query('UPDATE article_submissions SET is_read = 1, read_at = COALESCE(read_at, NOW()) WHERE is_read = 0 AND UNIX_TIMESTAMP(submitted_at) <= ?', [before]);
-  } else {
-    await query('UPDATE article_submissions SET is_read = 1, read_at = COALESCE(read_at, NOW()) WHERE is_read = 0');
-  }
-  const rows = await query('SELECT COUNT(*) AS unreadCount FROM article_submissions WHERE is_read = 0');
-  res.json({ success: true, unreadCount: Number(rows[0]?.unreadCount || 0) });
+  const { unreadCount } = await markTableRead({
+    table: 'article_submissions',
+    createdColumn: 'submitted_at',
+    body: req.body,
+  });
+  res.json({ success: true, unreadCount });
 });
 
 exports.list = asyncHandler(async (req, res) => {

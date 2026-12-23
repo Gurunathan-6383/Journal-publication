@@ -92,16 +92,42 @@ app.use('/api/admin/upload', require('./routes/uploadRoutes'));
 
 const { authenticate } = require('./middleware/auth');
 const { query: dbQuery } = require('./config/db');
+const { ensureNotificationColumns } = require('./migrations/notificationsMigration');
+
+function isUnknownColumnError(err) {
+  return !!(err && (err.code === 'ER_BAD_FIELD_ERROR' || /unknown column/i.test(String(err.message || ''))));
+}
+
+async function countUnread(table) {
+  const sql = `SELECT COUNT(*) AS cnt FROM \`${table}\` WHERE is_read = 0`;
+  try {
+    const rows = await dbQuery(sql);
+    return Number(rows[0]?.cnt || 0);
+  } catch (err) {
+    // Self-heal if production schema is missing notification columns.
+    if (isUnknownColumnError(err)) {
+      await ensureNotificationColumns();
+      try {
+        const rows = await dbQuery(sql);
+        return Number(rows[0]?.cnt || 0);
+      } catch (retryErr) {
+        console.error(`Notification count retry failed for ${table}:`, retryErr.message);
+        return 0;
+      }
+    }
+    // Missing table or transient DB issue: log and return 0 so the dashboard still loads.
+    console.error(`Notification count failed for ${table}:`, err.message);
+    return 0;
+  }
+}
+
 app.get('/api/admin/notifications', authenticate, async (req, res, next) => {
   try {
-    const safeCount = async (sql) => {
-      try { const rows = await dbQuery(sql); return Number(rows[0]?.cnt || 0); } catch { return 0; }
-    };
     const [submissions, publisherPolicies, contactEnquiries, editorApplications] = await Promise.all([
-      safeCount('SELECT COUNT(*) AS cnt FROM article_submissions WHERE is_read = 0'),
-      safeCount('SELECT COUNT(*) AS cnt FROM publisher_policy_enquiries WHERE is_read = 0'),
-      safeCount('SELECT COUNT(*) AS cnt FROM contact_enquiries WHERE is_read = 0'),
-      safeCount('SELECT COUNT(*) AS cnt FROM editor_applications WHERE is_read = 0'),
+      countUnread('article_submissions'),
+      countUnread('publisher_policy_enquiries'),
+      countUnread('contact_enquiries'),
+      countUnread('editor_applications'),
     ]);
     res.json({
       success: true,

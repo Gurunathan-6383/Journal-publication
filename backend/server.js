@@ -6,17 +6,30 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = require('./src/app');
 const { ping, formatDbError } = require('./src/config/db');
+const { ensureNotificationColumns } = require('./src/migrations/notificationsMigration');
 
 const PORT = process.env.PORT || 5000;
 
 async function start() {
+  let dbReady = false;
   try {
     await ping();
+    dbReady = true;
     console.log('Database connected.');
   } catch (err) {
     const dbInfo = formatDbError(err);
     console.error('Database connection failed:', dbInfo ? dbInfo.logMessage : (err.message || err.code || err.name));
     console.error('Server will still start so you can fix .env or start MySQL and retry.');
+  }
+
+  // Auto-ensure notification columns on boot (idempotent). Prevents production
+  // 500s / zeroed counts when migrations were not run manually (e.g. Render deploys).
+  if (dbReady) {
+    try {
+      await ensureNotificationColumns();
+    } catch (err) {
+      console.error('Notification column auto-migration failed (non-fatal):', err.message);
+    }
   }
 
   app.listen(PORT, () => {

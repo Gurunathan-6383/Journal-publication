@@ -3,7 +3,6 @@ import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import Underline from '@tiptap/extension-underline';
 import { useEffect } from 'react';
-
 function Btn({ active, onClick, children }) {
   return (
     <button type="button" onClick={onClick} className={`px-2.5 py-1.5 text-xs font-semibold rounded border ${active ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'}`}>
@@ -11,7 +10,6 @@ function Btn({ active, onClick, children }) {
     </button>
   );
 }
-
 export default function RichTextEditor({ value, onChange, minHeight = 180 }) {
   const editor = useEditor({
     extensions: [
@@ -22,7 +20,6 @@ export default function RichTextEditor({ value, onChange, minHeight = 180 }) {
     content: value || '',
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
   });
-
   useEffect(() => {
     if (!editor) return;
     const current = editor.getHTML();
@@ -30,15 +27,12 @@ export default function RichTextEditor({ value, onChange, minHeight = 180 }) {
       editor.commands.setContent(value || '', false);
     }
   }, [value, editor]);
-
   if (!editor) return <div className="border border-gray-300 rounded-md p-3 text-sm text-gray-500">Loading editor...</div>;
-
   const setLink = () => {
     const url = window.prompt('Enter URL');
     if (!url) return;
     editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
   };
-
   return (
     <div className="border border-gray-300 rounded-md overflow-hidden bg-white tiptap-editor">
       <div className="flex flex-wrap gap-1.5 p-2 border-b border-gray-200 bg-gray-50">

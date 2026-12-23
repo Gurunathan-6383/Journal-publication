@@ -11,6 +11,7 @@ const { makeSlug } = require('../utils/slug');
 const { sendMail } = require('../utils/mailer');
 const { sanitizeHtml } = require('../utils/sanitizeHtml');
 const { parseReadCutoff } = require('../utils/notificationReadCutoff');
+const { ensureNotificationSchema } = require('../utils/ensureNotificationSchema');
 
 function parseJSON(val, fallback) {
   if (val === null || val === undefined || val === '') return fallback;
@@ -343,6 +344,7 @@ exports.unpublish = asyncHandler(async (req, res) => {
 
 // ===================== ENQUIRIES (ADMIN) =====================
 exports.markEnquiriesRead = asyncHandler(async (req, res) => {
+  await ensureNotificationSchema();
   const before = parseReadCutoff(req.body);
   if (before !== null) {
     await query('UPDATE publisher_policy_enquiries SET is_read = 1, read_at = COALESCE(read_at, NOW()) WHERE is_read = 0 AND UNIX_TIMESTAMP(created_at) <= ?', [before]);

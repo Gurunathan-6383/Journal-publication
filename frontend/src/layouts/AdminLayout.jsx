@@ -175,8 +175,8 @@ export default function AdminLayout() {
                 {count > 0 && (
                   <span
                     className={`${
-                      collapsed ? 'absolute -top-1 -right-1' : 'ml-auto'
-                    } min-w-[20px] h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold inline-flex items-center justify-center leading-none shadow-sm`}
+                      collapsed ? 'absolute top-0.5 right-0.5 z-10' : 'ml-auto'
+                    } min-w-[20px] h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold inline-flex items-center justify-center leading-none shadow-sm z-10`}
                   >
                     {badgeText}
                   </span>
