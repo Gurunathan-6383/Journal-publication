@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const ctrl = require('../controllers/publicController');
+const exportCtrl = require('../controllers/journalExportController');
 const policyCtrl = require('../controllers/policyController');
 const { uploadDocument } = require('../middleware/upload');
 
@@ -7,6 +8,9 @@ router.get('/settings', ctrl.getSettings);
 router.get('/home', ctrl.getHome);
 router.get('/journals', ctrl.listJournals);
 router.get('/journals/:slug', ctrl.getJournalBySlug);
+router.get('/journals/:slug/export/pdf', exportCtrl.exportJournalPdf);
+router.get('/journals/:slug/export/word', exportCtrl.exportJournalDocx);
+router.get('/journals/:slug/export/docx', exportCtrl.exportJournalDocx);
 router.get('/journals/:slug/page/:pageSlug', ctrl.getJournalPage);
 router.get('/articles/:slug', ctrl.getArticleBySlug);
 

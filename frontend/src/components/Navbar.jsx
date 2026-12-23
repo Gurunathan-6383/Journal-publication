@@ -25,7 +25,7 @@ export default function Navbar({ settings, navigation }) {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200">
       <div className="container-page">
-        <div className="flex items-center justify-between min-h-[76px] md:min-h-[96px] py-2 gap-4">
+        <div className="flex items-center justify-between min-h-[76px] md:min-h-[96px] py-2 gap-6 xl:gap-8">
           <Link to="/" className="flex items-center gap-3 shrink-0">
             {logoPath ? (
               <img src={assetUrl(logoPath)} alt={siteName} className="h-[60px] md:h-[80px] w-auto object-contain" />
@@ -42,13 +42,13 @@ export default function Navbar({ settings, navigation }) {
             </div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex flex-1 items-center justify-between gap-2 xl:gap-4 min-w-0">
             {navItems.map((item) => (
               <NavLink
                 key={`${item.label}-${item.path}`}
                 to={item.path}
                 className={({ isActive }) =>
-                  `px-3 py-2 text-sm font-semibold tracking-wide rounded-md transition-colors ${
+                  `whitespace-nowrap px-2.5 xl:px-3 py-2 text-xs xl:text-sm font-semibold tracking-wide rounded-md transition-colors ${
                     isActive ? 'text-brand-600 bg-brand-50' : 'text-gray-700 hover:text-brand-600 hover:bg-orange-50'
                   }`
                 }
