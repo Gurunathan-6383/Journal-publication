@@ -1,20 +1,26 @@
 const AppError = require('../utils/AppError');
+const { formatDbError } = require('../config/db');
 
 function notFound(req, res, next) {
   next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404));
 }
 
 function errorHandler(err, req, res, next) { // eslint-disable-line
-  const status = err.statusCode || 500;
+  let status = err.statusCode || 500;
   const isProd = process.env.NODE_ENV === 'production';
-  if (!isProd) {
+  const dbInfo = formatDbError(err);
+
+  if (dbInfo) {
+    status = 503;
+    console.error('Database error:', dbInfo.logMessage);
+  } else if (!isProd) {
     console.error(err);
   } else if (!err.isOperational) {
     console.error('Unexpected error:', err);
   }
 
   // MySQL duplicate / FK errors
-  let message = err.message || 'Internal server error';
+  let message = dbInfo ? dbInfo.clientMessage : (err.message || 'Internal server error');
   if (err.code === 'ER_DUP_ENTRY') {
     message = 'A record with this value already exists.';
   }

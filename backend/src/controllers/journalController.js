@@ -154,7 +154,7 @@ exports.createMenuItem = asyncHandler(async (req, res) => {
   // also create a journal_pages entry for page type
   if ((b.menu_type || 'page') === 'page') {
     await query(
-      `INSERT IGNORE INTO journal_pages (journal_id, menu_item_id, title, slug, content, seo_title, seo_description, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT IGNORE INTO journal_pages (journal_id, menu_item_id, title, slug, content, meta_title, meta_description, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [journalId, result.insertId, b.page_title || b.label, slug, b.content || null, b.seo_title || null, b.seo_description || null, status === 'published' ? 1 : 0]
     );
   }
@@ -195,10 +195,10 @@ exports.updateMenuItem = asyncHandler(async (req, res) => {
   const isPub = nextStatus === 'published' ? 1 : 0;
   const page = await query('SELECT id FROM journal_pages WHERE menu_item_id = ? LIMIT 1', [menuId]);
   if (page.length) {
-    await query('UPDATE journal_pages SET title=?, slug=?, content=?, seo_title=?, seo_description=?, is_published=? WHERE menu_item_id=?',
+    await query('UPDATE journal_pages SET title=?, slug=?, content=?, meta_title=?, meta_description=?, is_published=? WHERE menu_item_id=?',
       [nextPageTitle || nextLabel, slug, nextContent, nextSeoTitle, nextSeoDesc, isPub, menuId]);
   } else if ((b.menu_type || ex.menu_type) === 'page') {
-    await query(`INSERT INTO journal_pages (journal_id, menu_item_id, title, slug, content, seo_title, seo_description, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    await query(`INSERT INTO journal_pages (journal_id, menu_item_id, title, slug, content, meta_title, meta_description, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [journalId, menuId, nextPageTitle || nextLabel, slug, nextContent, nextSeoTitle, nextSeoDesc, isPub]);
   }
   const rows = await query('SELECT * FROM journal_menu_items WHERE id = ?', [menuId]);
