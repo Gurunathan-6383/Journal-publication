@@ -12,7 +12,12 @@ export default function SubmissionsAdmin() {
   const [notes, setNotes] = useState('');
 
   const load = async () => { const res = await api.get('/admin/submissions'); setItems(res.data.submissions || []); };
-  useEffect(()=>{ load().catch(()=>{}); }, []);
+  useEffect(() => {
+    load().catch(() => {});
+    api.put('/admin/submissions/mark-read')
+      .then(() => window.dispatchEvent(new Event('s3-submissions-updated')))
+      .catch(() => {});
+  }, []);
 
   const open = (s) => { setSelected(s); setStatus(s.status); setNotes(s.admin_notes || ''); };
   const save = async () => {

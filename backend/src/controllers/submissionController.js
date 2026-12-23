@@ -4,9 +4,14 @@ const AppError = require('../utils/AppError');
 
 exports.unreadCount = asyncHandler(async (req, res) => {
   const rows = await query(
-    "SELECT COUNT(*) AS unreadCount FROM article_submissions WHERE status = 'Submitted'"
+    'SELECT COUNT(*) AS unreadCount FROM article_submissions WHERE is_read = 0'
   );
   res.json({ success: true, unreadCount: Number(rows[0]?.unreadCount || 0) });
+});
+
+exports.markAllRead = asyncHandler(async (req, res) => {
+  await query('UPDATE article_submissions SET is_read = 1 WHERE is_read = 0');
+  res.json({ success: true, unreadCount: 0 });
 });
 
 exports.list = asyncHandler(async (req, res) => {
