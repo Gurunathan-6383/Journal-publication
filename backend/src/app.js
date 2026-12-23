@@ -90,6 +90,28 @@ app.use('/api/admin/seo', require('./routes/seoRoutes'));
 app.use('/api/admin/users', require('./routes/userRoutes'));
 app.use('/api/admin/upload', require('./routes/uploadRoutes'));
 
+const { authenticate } = require('./middleware/auth');
+const { query: dbQuery } = require('./config/db');
+app.get('/api/admin/notifications', authenticate, async (req, res, next) => {
+  try {
+    const safeCount = async (sql) => {
+      try { const rows = await dbQuery(sql); return Number(rows[0]?.cnt || 0); } catch { return 0; }
+    };
+    const [submissions, publisherPolicies, contactEnquiries, editorApplications] = await Promise.all([
+      safeCount('SELECT COUNT(*) AS cnt FROM article_submissions WHERE is_read = 0'),
+      safeCount('SELECT COUNT(*) AS cnt FROM publisher_policy_enquiries WHERE is_read = 0'),
+      safeCount('SELECT COUNT(*) AS cnt FROM contact_enquiries WHERE is_read = 0'),
+      safeCount('SELECT COUNT(*) AS cnt FROM editor_applications WHERE is_read = 0'),
+    ]);
+    res.json({
+      success: true,
+      notifications: { submissions, publisherPolicies, contactEnquiries, editorApplications },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.use(notFound);
 app.use(errorHandler);
 

@@ -18,6 +18,13 @@ function fmtDate(v) {
 export default function PoliciesAdmin() {
   const [tab, setTab] = useState('sections');
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const openedAt = new Date().toISOString();
+    api.put('/admin/policies/enquiries/mark-read', { before: openedAt })
+      .then(() => window.dispatchEvent(new Event('s3-notifications-updated')))
+      .catch(() => {});
+  }, []);
   const [saving, setSaving] = useState(false);
   const [bundle, setBundle] = useState({ page: null, captcha: null, form: null, sections: [], fields: [] });
 

@@ -19,6 +19,7 @@ router.put('/form-fields/:id', manage, ctrl.updateFormField);
 router.delete('/form-fields/:id', manage, ctrl.deleteFormField);
 
 // Enquiries
+router.put('/enquiries/mark-read', manage, ctrl.markEnquiriesRead);
 router.get('/enquiries/export', manage, ctrl.exportEnquiries);
 router.get('/enquiries', manage, ctrl.listEnquiries);
 router.get('/enquiries/:id', manage, ctrl.getEnquiry);

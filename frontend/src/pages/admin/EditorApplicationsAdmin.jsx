@@ -9,7 +9,13 @@ export default function EditorApplicationsAdmin() {
   const [status, setStatus] = useState('Pending');
   const [notes, setNotes] = useState('');
   const load = async () => { const res = await api.get('/admin/editor-applications'); setItems(res.data.applications || []); };
-  useEffect(()=>{ load().catch(()=>{}); }, []);
+  useEffect(() => {
+    const openedAt = new Date().toISOString();
+    load().catch(() => {});
+    api.put('/admin/editor-applications/mark-read', { before: openedAt })
+      .then(() => window.dispatchEvent(new Event('s3-notifications-updated')))
+      .catch(() => {});
+  }, []);
   const open = (a) => { setSelected(a); setStatus(a.status); setNotes(a.admin_notes || ''); };
   const save = async () => { await api.put(`/admin/editor-applications/${selected.id}`, { status, admin_notes: notes }); toast.success('Updated.'); setSelected(null); load(); };
   const del = async (id) => { if(!confirm('Delete this application?')) return; await api.delete(`/admin/editor-applications/${id}`); toast.success('Deleted.'); load(); };

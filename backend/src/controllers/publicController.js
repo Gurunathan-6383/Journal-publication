@@ -222,24 +222,44 @@ exports.listAnnouncements = asyncHandler(async (req, res) => {
   res.json({ success: true, announcements: rows });
 });
 
+async function generateUniqueReferenceId() {
+  for (let attempt = 0; attempt < 25; attempt++) {
+    const code = Math.floor(1000 + Math.random() * 9000);
+    const ref = `S3-${code}`;
+    const existing = await query('SELECT id FROM article_submissions WHERE reference_id = ? LIMIT 1', [ref]);
+    if (!existing.length) return ref;
+  }
+  throw new AppError('Unable to generate a unique reference ID. Please try again.', 500);
+}
+
 exports.createSubmission = asyncHandler(async (req, res) => {
   const b = req.body;
   if (!b.manuscript_title || !b.author_name || !b.author_email || !b.journal_id) {
     throw new AppError('Manuscript title, journal, author name, and author email are required.', 400);
   }
-  const ref = `S3P-${Date.now().toString().slice(-8)}-${Math.floor(1000 + Math.random() * 9000)}`;
   const manuscriptFile = req.file ? `/uploads/documents/${req.file.filename}` : (b.manuscript_file || null);
 
-  const result = await query(
-    `INSERT INTO article_submissions
-     (reference_id, journal_id, manuscript_title, article_type, author_name, author_email, author_phone, institution, co_authors, abstract, keywords, manuscript_file, cover_letter, declaration, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Submitted')`,
-    [
-      ref, b.journal_id, b.manuscript_title, b.article_type || 'Research Article', b.author_name, b.author_email,
-      b.author_phone || null, b.institution || null, b.co_authors || null, b.abstract || null, b.keywords || null,
-      manuscriptFile, b.cover_letter || null, b.declaration ? 1 : 0
-    ]
-  );
+  let ref;
+  let result;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    ref = await generateUniqueReferenceId();
+    try {
+      result = await query(
+        `INSERT INTO article_submissions
+         (reference_id, journal_id, manuscript_title, article_type, author_name, author_email, author_phone, institution, co_authors, abstract, keywords, manuscript_file, cover_letter, declaration, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Submitted')`,
+        [
+          ref, b.journal_id, b.manuscript_title, b.article_type || 'Research Article', b.author_name, b.author_email,
+          b.author_phone || null, b.institution || null, b.co_authors || null, b.abstract || null, b.keywords || null,
+          manuscriptFile, b.cover_letter || null, b.declaration ? 1 : 0
+        ]
+      );
+      break;
+    } catch (err) {
+      if (err.code === 'ER_DUP_ENTRY' && attempt < 9) continue;
+      throw err;
+    }
+  }
 
   // Notify (best-effort)
   try {

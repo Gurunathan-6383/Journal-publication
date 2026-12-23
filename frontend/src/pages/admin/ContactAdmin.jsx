@@ -9,7 +9,13 @@ export default function ContactAdmin() {
   const [status, setStatus] = useState('New');
   const [notes, setNotes] = useState('');
   const load = async () => { const res = await api.get('/admin/contact'); setItems(res.data.enquiries || []); };
-  useEffect(()=>{ load().catch(()=>{}); }, []);
+  useEffect(() => {
+    const openedAt = new Date().toISOString();
+    load().catch(() => {});
+    api.put('/admin/contact/mark-read', { before: openedAt })
+      .then(() => window.dispatchEvent(new Event('s3-notifications-updated')))
+      .catch(() => {});
+  }, []);
   const open = (e) => { setSelected(e); setStatus(e.status); setNotes(e.admin_notes || ''); };
   const save = async () => { await api.put(`/admin/contact/${selected.id}`, { status, admin_notes: notes }); toast.success('Updated.'); setSelected(null); load(); };
   const del = async (id) => { if(!confirm('Delete this enquiry?')) return; await api.delete(`/admin/contact/${id}`); toast.success('Deleted.'); load(); };

@@ -13,9 +13,13 @@ export default function SubmissionsAdmin() {
 
   const load = async () => { const res = await api.get('/admin/submissions'); setItems(res.data.submissions || []); };
   useEffect(() => {
+    const openedAt = new Date().toISOString();
     load().catch(() => {});
-    api.put('/admin/submissions/mark-read')
-      .then(() => window.dispatchEvent(new Event('s3-submissions-updated')))
+    api.put('/admin/submissions/mark-read', { before: openedAt })
+      .then(() => {
+        window.dispatchEvent(new Event('s3-submissions-updated'));
+        window.dispatchEvent(new Event('s3-notifications-updated'));
+      })
       .catch(() => {});
   }, []);
 

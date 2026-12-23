@@ -2,9 +2,15 @@ const crypto = require('crypto');
 const { query } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
+
+exports.markEnquiriesRead = asyncHandler(async (req, res) => {
+  await query('UPDATE publisher_policy_enquiries SET is_read = 1 WHERE is_read = 0');
+  res.json({ success: true });
+});
 const { makeSlug } = require('../utils/slug');
 const { sendMail } = require('../utils/mailer');
 const { sanitizeHtml } = require('../utils/sanitizeHtml');
+const { parseReadCutoff } = require('../utils/notificationReadCutoff');
 
 function parseJSON(val, fallback) {
   if (val === null || val === undefined || val === '') return fallback;
@@ -336,6 +342,17 @@ exports.unpublish = asyncHandler(async (req, res) => {
 });
 
 // ===================== ENQUIRIES (ADMIN) =====================
+exports.markEnquiriesRead = asyncHandler(async (req, res) => {
+  const before = parseReadCutoff(req.body);
+  if (before !== null) {
+    await query('UPDATE publisher_policy_enquiries SET is_read = 1, read_at = COALESCE(read_at, NOW()) WHERE is_read = 0 AND UNIX_TIMESTAMP(created_at) <= ?', [before]);
+  } else {
+    await query('UPDATE publisher_policy_enquiries SET is_read = 1, read_at = COALESCE(read_at, NOW()) WHERE is_read = 0');
+  }
+  const rows = await query('SELECT COUNT(*) AS cnt FROM publisher_policy_enquiries WHERE is_read = 0');
+  res.json({ success: true, unreadCount: Number(rows[0]?.cnt || 0) });
+});
+
 exports.listEnquiries = asyncHandler(async (req, res) => {
   const { q, status, from, to } = req.query;
   let sql = 'SELECT * FROM publisher_policy_enquiries WHERE 1=1';

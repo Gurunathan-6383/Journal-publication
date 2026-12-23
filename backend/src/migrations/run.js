@@ -3,6 +3,7 @@ const path = require('path');
 const { pool } = require('../config/db');
 const { runPublisherPoliciesMigration } = require('./publisherPoliciesMigration');
 const { runJournalSidebarMigration } = require('./journalSidebarMigration');
+const { runNotificationsMigration } = require('./notificationsMigration');
 
 async function run() {
   const sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
@@ -18,6 +19,7 @@ async function run() {
   try {
     await runPublisherPoliciesMigration();
     await runJournalSidebarMigration();
+    await runNotificationsMigration();
     console.log('Migrations completed successfully.');
   } finally {
     await pool.end();

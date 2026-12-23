@@ -276,6 +276,8 @@ CREATE TABLE IF NOT EXISTS article_submissions (
   declaration TINYINT(1) NOT NULL DEFAULT 0,
   status ENUM('Submitted','Under Initial Review','Under Peer Review','Revision Required','Accepted','Rejected','Published') NOT NULL DEFAULT 'Submitted',
   admin_notes TEXT NULL,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  read_at DATETIME NULL,
   submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY idx_sub_journal (journal_id),
@@ -354,6 +356,8 @@ CREATE TABLE IF NOT EXISTS editor_applications (
   cv_file VARCHAR(500) NULL,
   status ENUM('Pending','Under Review','Approved','Rejected') NOT NULL DEFAULT 'Pending',
   admin_notes TEXT NULL,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  read_at DATETIME NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -367,6 +371,8 @@ CREATE TABLE IF NOT EXISTS contact_enquiries (
   message TEXT NOT NULL,
   status ENUM('New','Read','Replied','Closed') NOT NULL DEFAULT 'New',
   admin_notes TEXT NULL,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  read_at DATETIME NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
