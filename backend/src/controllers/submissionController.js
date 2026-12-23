@@ -2,6 +2,13 @@ const { query } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
 
+exports.unreadCount = asyncHandler(async (req, res) => {
+  const rows = await query(
+    "SELECT COUNT(*) AS unreadCount FROM article_submissions WHERE status = 'Submitted'"
+  );
+  res.json({ success: true, unreadCount: Number(rows[0]?.unreadCount || 0) });
+});
+
 exports.list = asyncHandler(async (req, res) => {
   const { status, journal_id, q } = req.query;
   let sql = `SELECT s.*, j.name AS journal_name FROM article_submissions s LEFT JOIN journals j ON j.id=s.journal_id WHERE 1=1`;

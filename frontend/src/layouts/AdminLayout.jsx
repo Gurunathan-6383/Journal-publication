@@ -1,10 +1,11 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   LayoutDashboard, Menu, Home, BookOpen, List, FileText, Inbox, Users, UserCheck, ClipboardList,
   Shield, Mail, Megaphone, Image, Search, Settings, UserCog, LogOut, ChevronLeft, ChevronRight, Newspaper, FolderOpen
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import api from '../api/client';
 
 const nav = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -31,6 +32,29 @@ export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const fetchUnread = async () => {
+      try {
+        const res = await api.get('/admin/submissions/unread-count');
+        if (active) setUnreadCount(Number(res.data?.unreadCount || 0));
+      } catch {
+        // Ignore transient polling errors
+      }
+    };
+    fetchUnread();
+    const timer = setInterval(fetchUnread, 12000);
+    window.addEventListener('s3-submissions-updated', fetchUnread);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener('s3-submissions-updated', fetchUnread);
+    };
+  }, []);
+
+  const badgeText = unreadCount > 99 ? '99+' : String(unreadCount);
 
   const handleLogout = () => { logout(); navigate('/admin/login'); };
 
@@ -55,12 +79,21 @@ export default function AdminLayout() {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-brand-50 text-brand-700 border border-brand-100' : 'text-gray-700 hover:bg-gray-50 hover:text-brand-600'}`
+                  `relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-brand-50 text-brand-700 border border-brand-100' : 'text-gray-700 hover:bg-gray-50 hover:text-brand-600'}`
                 }
                 title={item.label}
               >
                 <item.icon size={18} className="shrink-0" />
-                {!collapsed && <span>{item.label}</span>}
+                {!collapsed && <span className="flex-1">{item.label}</span>}
+                {item.to === '/admin/submissions' && unreadCount > 0 && (
+                  <span
+                    className={`${
+                      collapsed ? 'absolute -top-1 -right-1' : 'ml-auto'
+                    } min-w-[20px] h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold inline-flex items-center justify-center leading-none shadow-sm`}
+                  >
+                    {badgeText}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
