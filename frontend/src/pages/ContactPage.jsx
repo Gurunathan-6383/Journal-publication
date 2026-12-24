@@ -49,7 +49,7 @@ export default function ContactPage() {
             </div>
             <div className="bg-orange-50 border border-orange-100 rounded-xl p-6">
               <h3 className="font-semibold text-gray-900">Editorial Office Hours</h3>
-              <p className="text-sm text-gray-600 mt-2 leading-6">Monday - Friday: 9:00 AM - 5:00 PM<br/>We aim to respond to all enquiries within 2-3 business days.</p>
+              <p className="text-sm text-gray-600 mt-2 leading-6">Monday - Saturday: 9:00 AM - 7:00 PM<br/>We aim to respond to all enquiries within 1-2 business days.</p>
             </div>
           </div>
           <div>
