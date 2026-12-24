@@ -58,6 +58,11 @@ export default function HomePage() {
     { title: 'Publication', description: 'Accepted articles are published and made accessible to readers.' },
   ];
   const heroExtra = parseMaybe(hero?.content) || {};
+  const logoPath = settings.logo_path;
+  const siteName = settings.site_name || 'S3 Publications';
+  // Use the admin-configured logo when present; otherwise fall back to the
+  // existing bundled S3 Publications logo so it always renders (e.g. fresh local DB).
+  const heroLogoSrc = logoPath ? assetUrl(logoPath) : '/s3-publications-logo.png';
   return (
     <div>
       <Seo title="Home" description={settings.tagline || 'S3 Publications - Academic Journal Publishing Platform'} />
@@ -66,9 +71,15 @@ export default function HomePage() {
       {(!hero || hero.is_active) && (
         <section className="bg-white border-b border-gray-100">
           <div className="container-page py-8 md:py-12 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 bg-brand-50 text-brand-700 px-4 py-2 rounded-full text-sm font-semibold mb-5 border border-brand-100">
-                <BookOpen size={16} /> Trusted Academic Publishing Platform
+            <div className="flex flex-col items-center text-center">
+              <div className="mb-4 flex justify-center lg:mb-5">
+                <img
+                  src={heroLogoSrc}
+                  alt={`${siteName} Logo`}
+                  className="mx-auto block h-auto w-[min(320px,84vw)] object-contain sm:w-[min(400px,80vw)] lg:w-[min(430px,90%)] xl:w-[520px]"
+                  loading="eager"
+                  decoding="async"
+                />
               </div>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 leading-tight">
                 {(hero?.title || settings.hero_title || 'Publish Your Research With Confidence').split(' ').map((word, i, arr) => (
@@ -78,7 +89,7 @@ export default function HomePage() {
               <p className="mt-4 text-lg text-gray-600 leading-8 max-w-2xl">
                 {hero?.subtitle || settings.hero_subtitle || 'S3 Publications provides a trusted platform for researchers, scholars, and professionals to publish impactful work through a transparent and rigorous editorial process.'}
               </p>
-              <div className="mt-6 flex flex-wrap gap-4">
+              <div className="mt-6 flex flex-wrap justify-center gap-4">
                 <Link to={hero?.button_link || settings.hero_button_link || '/journals'} className="btn-primary">
                   {hero?.button_text || settings.hero_button_text || 'Explore Journals'} <ArrowRight size={18} />
                 </Link>
@@ -86,7 +97,7 @@ export default function HomePage() {
                   {heroExtra.secondaryButtonText || settings.hero_secondary_button_text || 'Submit Article'}
                 </Link>
               </div>
-              <div className="mt-8 flex flex-wrap gap-6 text-sm text-gray-600">
+              <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-gray-600">
                 {(heroExtra.highlights || ['Peer-Reviewed Journals', 'Global Reach', 'Transparent Process']).map((h, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <CheckCircle2 size={18} className="text-brand-500" />
