@@ -48,7 +48,7 @@ export default function JournalsPage() {
   return (
     <div>
       <Seo title="Journals" description="Browse peer-reviewed academic journals published by S3 Publications." />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-14">
+      <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
         <div className="container-page">
           <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">S3 Publications</p>
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900">Our Journals</h1>
@@ -63,7 +63,7 @@ export default function JournalsPage() {
         </div>
       </section>
 
-      <section className="py-14 bg-white">
+      <section className="py-10 bg-white">
         <div className="container-page">
           {loading ? <Loading /> : journals.length === 0 ? (
             <div className="text-center py-16 border border-dashed border-gray-300 rounded-xl bg-gray-50">

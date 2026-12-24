@@ -30,13 +30,13 @@ export default function TrackSubmissionPage() {
   return (
     <div>
       <Seo title="Track Submission" description="Track your manuscript submission status with your reference ID and email." />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-14">
+      <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
         <div className="container-page">
           <h1 className="text-4xl font-bold text-gray-900">Track Submission</h1>
           <p className="mt-3 text-gray-600">Enter your reference ID and email to check your manuscript status.</p>
         </div>
       </section>
-      <section className="py-14 bg-white">
+      <section className="py-10 bg-white">
         <div className="container-page">
           <div className="max-w-[600px] mx-auto">
             <form onSubmit={onSubmit} className="bg-white border border-gray-200 rounded-xl p-6 md:p-7 shadow-soft space-y-5">

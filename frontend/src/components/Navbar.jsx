@@ -25,14 +25,14 @@ export default function Navbar({ settings, navigation }) {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200">
-      <div className="container-page">
-        <div className="flex items-center justify-between h-[76px] md:h-[100px] gap-6 xl:gap-8">
-          <Link to="/" className="flex items-center gap-3 md:gap-4 shrink-0 -ml-1 sm:-ml-2">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-6 xl:px-8">
+        <div className="flex items-center justify-between h-[68px] md:h-[84px] lg:h-[88px] gap-3 lg:gap-4 xl:gap-6">
+          <Link to="/" className="flex items-center gap-2.5 md:gap-3 shrink-0">
             {logoPath ? (
-              <img src={assetUrl(logoPath)} alt={siteName} className="h-[75px] md:h-[100px] w-auto max-w-[45vw] sm:max-w-[200px] md:max-w-[250px] shrink-0 object-contain" />
+              <img src={assetUrl(logoPath)} alt={siteName} className="h-[64px] md:h-[80px] lg:h-[84px] w-auto max-w-[42vw] sm:max-w-[200px] md:max-w-[240px] shrink-0 object-contain" />
             ) : (
-              <div className="w-[60px] h-[60px] md:w-[80px] md:h-[80px] rounded-lg bg-brand-500 text-white flex items-center justify-center shadow-sm">
-                <BookOpen size={28} />
+              <div className="w-[56px] h-[56px] md:w-[72px] md:h-[72px] lg:w-[76px] lg:h-[76px] rounded-lg bg-brand-500 text-white flex items-center justify-center shadow-sm">
+                <BookOpen size={26} />
               </div>
             )}
             <div className="leading-tight">
@@ -43,13 +43,13 @@ export default function Navbar({ settings, navigation }) {
             </div>
           </Link>
 
-          <nav className="hidden lg:flex flex-1 items-center justify-between gap-2 xl:gap-4 min-w-0">
+          <nav className="hidden lg:flex flex-1 items-center justify-between gap-0.5 lg:gap-1 xl:gap-2 min-w-0">
             {navItems.map((item) => (
               <NavLink
                 key={`${item.label}-${item.path}`}
                 to={item.path}
                 className={({ isActive }) =>
-                  `whitespace-nowrap px-2.5 xl:px-3 py-2 text-xs xl:text-sm font-semibold uppercase tracking-wide rounded-md transition-colors ${
+                  `whitespace-nowrap px-1.5 xl:px-2.5 py-1.5 text-xs xl:text-sm font-semibold uppercase tracking-wide rounded-md transition-colors ${
                     isActive ? 'text-brand-600 bg-brand-50' : 'text-gray-700 hover:text-brand-600 hover:bg-orange-50'
                   }`
                 }

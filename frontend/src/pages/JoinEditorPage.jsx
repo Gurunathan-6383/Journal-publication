@@ -33,14 +33,14 @@ export default function JoinEditorPage() {
   return (
     <div>
       <Seo title="Join as Editor" description="Apply to join the editorial board of S3 Publications journals." />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-14">
+      <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
         <div className="container-page">
           <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">Editorial Community</p>
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900">Join as Editor</h1>
           <p className="mt-4 text-lg text-gray-600 max-w-3xl">Contribute to scholarly publishing by joining our editorial board. We welcome experienced researchers and academics.</p>
         </div>
       </section>
-      <section className="py-14 bg-white">
+      <section className="py-10 bg-white">
         <div className="container-page grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-10">
           <div>
             {submitted && (

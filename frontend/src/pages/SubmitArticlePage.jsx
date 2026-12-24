@@ -62,7 +62,7 @@ export default function SubmitArticlePage() {
   return (
     <div>
       <Seo title="Article Submission" description="Submit your manuscript to S3 Publications journals." />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-14">
+      <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
         <div className="container-page">
           <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">Author Portal</p>
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900">Submit Your Article</h1>
@@ -70,7 +70,7 @@ export default function SubmitArticlePage() {
         </div>
       </section>
 
-      <section className="py-14 bg-white">
+      <section className="py-10 bg-white">
         <div className="container-page grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-10 items-start">
           <div>
             {result && (

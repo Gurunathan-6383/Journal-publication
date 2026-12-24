@@ -131,7 +131,7 @@ export default function PoliciesPage() {
   return (
     <div>
       <Seo title={seoTitle} description={seoDesc} />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-14">
+      <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
         <div className="container-page">
           <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
             <Link to="/" className="hover:text-brand-600">Home</Link><ChevronRight size={14} />

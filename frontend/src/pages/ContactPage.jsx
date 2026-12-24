@@ -29,14 +29,14 @@ export default function ContactPage() {
   return (
     <div>
       <Seo title="Contact Us" description="Contact S3 Publications for enquiries and support." />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-14">
+      <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
         <div className="container-page">
           <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">Get In Touch</p>
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900">Contact Us</h1>
           <p className="mt-4 text-lg text-gray-600 max-w-3xl">Have questions about journals, submissions, or policies? We're here to help.</p>
         </div>
       </section>
-      <section className="py-14 bg-white">
+      <section className="py-10 bg-white">
         <div className="container-page grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-10">
           <div className="space-y-5">
             <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
