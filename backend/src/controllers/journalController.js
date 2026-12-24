@@ -3,6 +3,16 @@ const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
 const { makeSlug } = require('../utils/slug');
 const { toPublicPath } = require('../middleware/upload');
+const { ensureJournalInfoColumns } = require('../utils/ensureJournalSchema');
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateContactEmail(value) {
+  if (value === undefined || value === null || value === '') return;
+  if (!EMAIL_RE.test(String(value).trim())) {
+    throw new AppError('Please enter a valid contact email address.', 400);
+  }
+}
 
 const DEFAULT_MENU = [
   { label: 'Journal Home', slug: 'journal-home', menu_type: 'page', sort_order: 1 },
@@ -47,11 +57,13 @@ const JOURNAL_FIELDS = [
 ];
 
 exports.list = asyncHandler(async (req, res) => {
+  await ensureJournalInfoColumns();
   const rows = await query('SELECT * FROM journals ORDER BY created_at DESC, id DESC');
   res.json({ success: true, journals: rows });
 });
 
 exports.getOne = asyncHandler(async (req, res) => {
+  await ensureJournalInfoColumns();
   const rows = await query('SELECT * FROM journals WHERE id = ? LIMIT 1', [req.params.id]);
   if (!rows.length) throw new AppError('Journal not found.', 404);
   const journal = rows[0];
@@ -61,14 +73,18 @@ exports.getOne = asyncHandler(async (req, res) => {
 });
 
 exports.create = asyncHandler(async (req, res) => {
+  await ensureJournalInfoColumns();
   const b = req.body;
-  if (!b.name) throw new AppError('Journal name is required.', 400);
-  const slug = makeSlug(b.slug || b.name, 'journal');
+  const name = String(b.name || '').trim();
+  if (!name) throw new AppError('Journal name is required.', 400);
+  validateContactEmail(b.contact_email);
+
+  const slug = makeSlug(b.slug || name, 'journal');
   const exists = await query('SELECT id FROM journals WHERE slug = ? LIMIT 1', [slug]);
   if (exists.length) throw new AppError('A journal with this slug already exists.', 400);
 
   const data = pick(b, JOURNAL_FIELDS);
-  data.name = b.name;
+  data.name = name;
   data.slug = slug;
   if (req.file) data.cover_image = toPublicPath(req.file);
   if (data.is_active === undefined) data.is_active = 1;
@@ -83,17 +99,30 @@ exports.create = asyncHandler(async (req, res) => {
 });
 
 exports.update = asyncHandler(async (req, res) => {
+  await ensureJournalInfoColumns();
   const id = req.params.id;
   const existing = await query('SELECT * FROM journals WHERE id = ? LIMIT 1', [id]);
   if (!existing.length) throw new AppError('Journal not found.', 404);
   const b = req.body;
+  validateContactEmail(b.contact_email);
+
   const data = pick(b, JOURNAL_FIELDS);
-  if (b.name) data.name = b.name;
-  if (b.slug || b.name) {
-    const slug = makeSlug(b.slug || b.name, 'journal');
+  if (b.name !== undefined) {
+    const name = String(b.name || '').trim();
+    if (!name) throw new AppError('Journal name is required.', 400);
+    data.name = name;
+  }
+
+  // The admin form no longer exposes slug. Keep the existing URL stable when
+  // the name changes; only update slug if an explicit non-empty slug is sent.
+  const requestedSlug = typeof b.slug === 'string' ? b.slug.trim() : '';
+  if (requestedSlug) {
+    const slug = makeSlug(requestedSlug, existing[0].slug || 'journal');
     const dup = await query('SELECT id FROM journals WHERE slug = ? AND id != ? LIMIT 1', [slug, id]);
     if (dup.length) throw new AppError('A journal with this slug already exists.', 400);
     data.slug = slug;
+  } else {
+    delete data.slug;
   }
   if (req.file) data.cover_image = toPublicPath(req.file);
 

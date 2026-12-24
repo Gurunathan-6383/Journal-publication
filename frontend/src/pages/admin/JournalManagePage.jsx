@@ -52,18 +52,30 @@ export default function JournalManagePage() {
 function DetailsTab({ journal, onSaved }) {
   const [form, setForm] = useState({ ...journal });
   const [cover, setCover] = useState(null);
+  const [coverPreview, setCoverPreview] = useState('');
+  const [fileKey, setFileKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const set = (k,v) => setForm(f => ({ ...f, [k]: v }));
+
+  useEffect(() => {
+    if (!cover) { setCoverPreview(''); return; }
+    const url = URL.createObjectURL(cover);
+    setCoverPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [cover]);
 
   const save = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
       const fd = new FormData();
-      const fields = ['name','slug','issn_print','issn_online','short_description','description','subject_area','publisher','language','year_started','publication_frequency','publication_format','review_process','contact_email','is_active'];
+      const fields = ['name','short_description','description','subject_area','publisher','language','year_started','publication_frequency','publication_format','review_process','contact_email','is_active'];
       fields.forEach(k => fd.append(k, form[k] ?? ''));
       if (cover) fd.append('cover_image', cover);
-      await api.put(`/admin/journals/${journal.id}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const res = await api.put(`/admin/journals/${journal.id}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      if (res.data?.journal) setForm({ ...res.data.journal });
+      setCover(null);
+      setFileKey((k) => k + 1);
       toast.success('Journal details saved.');
       onSaved();
     } catch (err) { toast.error(err?.response?.data?.message || 'Save failed.'); }
@@ -75,22 +87,26 @@ function DetailsTab({ journal, onSaved }) {
       <h2 className="text-lg font-semibold text-gray-900">Journal Details</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="md:col-span-2"><label className="admin-label">Journal Name</label><input className="admin-input" value={form.name||''} onChange={e=>set('name',e.target.value)} required /></div>
-        <div><label className="admin-label">Slug</label><input className="admin-input" value={form.slug||''} onChange={e=>set('slug',e.target.value)} /></div>
-        <div><label className="admin-label">Subject Area</label><input className="admin-input" value={form.subject_area||''} onChange={e=>set('subject_area',e.target.value)} /></div>
-        <div><label className="admin-label">ISSN (Print)</label><input className="admin-input" value={form.issn_print||''} onChange={e=>set('issn_print',e.target.value)} /></div>
-        <div><label className="admin-label">ISSN (Online)</label><input className="admin-input" value={form.issn_online||''} onChange={e=>set('issn_online',e.target.value)} /></div>
-        <div><label className="admin-label">Year Started</label><input className="admin-input" value={form.year_started||''} onChange={e=>set('year_started',e.target.value)} /></div>
-        <div><label className="admin-label">Frequency</label><input className="admin-input" value={form.publication_frequency||''} onChange={e=>set('publication_frequency',e.target.value)} /></div>
-        <div><label className="admin-label">Publication Format</label><input className="admin-input" value={form.publication_format||''} onChange={e=>set('publication_format',e.target.value)} /></div>
-        <div><label className="admin-label">Language</label><input className="admin-input" value={form.language||''} onChange={e=>set('language',e.target.value)} /></div>
-        <div><label className="admin-label">Review Process</label><input className="admin-input" value={form.review_process||''} onChange={e=>set('review_process',e.target.value)} /></div>
-        <div><label className="admin-label">Contact Email</label><input className="admin-input" value={form.contact_email||''} onChange={e=>set('contact_email',e.target.value)} /></div>
+        <div><label className="admin-label">Year Started</label><input className="admin-input" value={form.year_started||''} onChange={e=>set('year_started',e.target.value)} placeholder="2026" /></div>
+        <div><label className="admin-label">Frequency</label><input className="admin-input" value={form.publication_frequency||''} onChange={e=>set('publication_frequency',e.target.value)} placeholder="Two issues per year" /></div>
+        <div className="md:col-span-2"><label className="admin-label">Format of Publication</label><input className="admin-input" value={form.publication_format||''} onChange={e=>set('publication_format',e.target.value)} placeholder="Fully Open Access and Online" /></div>
+        <div><label className="admin-label">Language</label><input className="admin-input" value={form.language||''} onChange={e=>set('language',e.target.value)} placeholder="English" /></div>
+        <div><label className="admin-label">Subject</label><input className="admin-input" value={form.subject_area||''} onChange={e=>set('subject_area',e.target.value)} placeholder="Multidisciplinary Subjects" /></div>
+        <div><label className="admin-label">Review Process</label><input className="admin-input" value={form.review_process||''} onChange={e=>set('review_process',e.target.value)} placeholder="Peer Review" /></div>
+        <div><label className="admin-label">Any Queries / Contact Email</label><input type="email" className="admin-input" value={form.contact_email||''} onChange={e=>set('contact_email',e.target.value)} placeholder="ai@jpub.org" /></div>
         <div className="md:col-span-2"><label className="admin-label">Short Description</label><textarea className="admin-input min-h-[90px]" value={form.short_description||''} onChange={e=>set('short_description',e.target.value)} /></div>
         <div className="md:col-span-2"><label className="admin-label">About / Journal Description</label><RichTextEditor value={form.description||''} onChange={v=>set('description',v)} /></div>
         <div className="md:col-span-2">
-          <label className="admin-label">Cover Image</label>
-          {form.cover_image && !cover && <img src={assetUrl(form.cover_image)} alt="" className="h-28 rounded border mb-2 object-cover" />}
-          <input type="file" accept="image/*" onChange={e=>setCover(e.target.files?.[0]||null)} className="block w-full text-sm" />
+          <label className="admin-label">Journal Poster / Cover Image</label>
+          {(coverPreview || form.cover_image) && (
+            <img
+              src={coverPreview || assetUrl(form.cover_image)}
+              alt="Journal poster preview"
+              className="h-32 rounded border mb-2 object-contain bg-orange-50/40"
+            />
+          )}
+          <input key={fileKey} type="file" accept="image/*" onChange={e=>setCover(e.target.files?.[0]||null)} className="block w-full text-sm" />
+          {cover && <p className="text-xs text-gray-500 mt-1">Selected: {cover.name}. Choose another file to replace it before saving.</p>}
         </div>
       </div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!Number(form.is_active)} onChange={e=>set('is_active', e.target.checked?1:0)} /> Active (visible on website)</label>

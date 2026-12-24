@@ -1,9 +1,28 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, BookOpen, ArrowRight } from 'lucide-react';
-import api, { assetUrl } from '../api/client';
+import api from '../api/client';
 import Seo from '../components/Seo';
 import Loading from '../components/ui/Loading';
+
+function journalInfoItems(j) {
+  const fields = [
+    { label: 'Year Started', key: 'year_started' },
+    { label: 'Frequency', key: 'publication_frequency' },
+    { label: 'Format of Publication', key: 'publication_format' },
+    { label: 'Language', key: 'language' },
+    { label: 'Subject', key: 'subject_area' },
+    { label: 'Review Process', key: 'review_process' },
+    { label: 'Any Queries', key: 'contact_email', mailto: true },
+  ];
+  return fields
+    .map((f) => {
+      const raw = j?.[f.key];
+      const value = raw === undefined || raw === null ? '' : String(raw).trim();
+      return { ...f, value };
+    })
+    .filter((f) => f.value !== '');
+}
 
 export default function JournalsPage() {
   const [journals, setJournals] = useState([]);
@@ -53,34 +72,46 @@ export default function JournalsPage() {
               <p className="text-gray-500 mt-2">Journals added from the admin panel will appear here.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {journals.map((j) => (
-                <div key={j.id} className="bg-white rounded-xl border border-gray-200 shadow-soft overflow-hidden hover:shadow-md transition-shadow flex flex-col">
-                  <div className="h-56 bg-orange-50 border-b border-gray-100 flex items-center justify-center overflow-hidden">
-                    {j.cover_image ? (
-                      <img src={assetUrl(j.cover_image)} alt={j.name} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="text-center p-6">
-                        <BookOpen size={48} className="text-brand-400 mx-auto mb-3" />
-                        <p className="font-semibold text-gray-700">{j.name}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {journals.map((j) => {
+                const infoItems = journalInfoItems(j);
+                return (
+                  <div key={j.id} className="bg-white rounded-2xl border border-orange-100 shadow-soft hover:shadow-lg transition-shadow flex flex-col overflow-hidden">
+                    <div className="h-1.5 w-full bg-gradient-to-r from-brand-400 to-brand-600" />
+                    <div className="p-6 flex flex-col flex-1">
+                      <div className="flex items-start gap-3">
+                        <div className="h-11 w-11 rounded-xl bg-orange-50 border border-orange-100 text-brand-600 flex items-center justify-center shrink-0">
+                          <BookOpen size={22} />
+                        </div>
+                        <h2 className="text-lg md:text-xl font-bold text-gray-900 leading-snug">{j.name}</h2>
                       </div>
-                    )}
-                  </div>
-                  <div className="p-6 flex flex-col flex-1">
-                    <p className="text-xs font-semibold text-brand-600 uppercase tracking-wider mb-2">{j.subject_area || 'Academic Journal'}</p>
-                    <h2 className="text-xl font-bold text-gray-900">{j.name}</h2>
-                    <div className="mt-3 text-sm text-gray-600 space-y-1">
-                      {j.issn_print && <p><span className="font-medium text-gray-700">ISSN (Print):</span> {j.issn_print}</p>}
-                      {j.issn_online && <p><span className="font-medium text-gray-700">ISSN (Online):</span> {j.issn_online}</p>}
-                      {j.publication_frequency && <p><span className="font-medium text-gray-700">Frequency:</span> {j.publication_frequency}</p>}
+
+                      {infoItems.length > 0 ? (
+                        <dl className="mt-4 space-y-2 text-sm">
+                          {infoItems.map((item) => (
+                            <div key={item.label} className="grid grid-cols-[128px_1fr] gap-2 items-start">
+                              <dt className="font-semibold text-gray-600">{item.label}:</dt>
+                              <dd className="text-gray-800 break-words">
+                                {item.mailto ? (
+                                  <a href={`mailto:${item.value}`} className="text-brand-600 font-medium hover:underline break-all">{item.value}</a>
+                                ) : item.value}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : (
+                        <p className="mt-4 text-sm text-gray-500">Journal information will be available soon.</p>
+                      )}
+
+                      <div className="mt-5 pt-4 border-t border-gray-100 flex-1 flex items-end">
+                        <Link to={`/journals/${j.slug}`} className="btn-primary w-full">
+                          View Journal Details <ArrowRight size={16} />
+                        </Link>
+                      </div>
                     </div>
-                    <p className="mt-3 text-sm text-gray-600 leading-7 line-clamp-4 flex-1">{j.short_description || 'View journal details for scope, editorial board, author guidelines, and published articles.'}</p>
-                    <Link to={`/journals/${j.slug}`} className="btn-primary mt-6 w-full">
-                      View Journal Details <ArrowRight size={16} />
-                    </Link>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

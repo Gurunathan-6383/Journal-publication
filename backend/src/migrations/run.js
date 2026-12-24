@@ -4,6 +4,8 @@ const { pool } = require('../config/db');
 const { runPublisherPoliciesMigration } = require('./publisherPoliciesMigration');
 const { runJournalSidebarMigration } = require('./journalSidebarMigration');
 const { runNotificationsMigration } = require('./notificationsMigration');
+const { ensureArticleSubmissionLink } = require('../utils/articlePublish');
+const { ensureJournalInfoColumns } = require('../utils/ensureJournalSchema');
 
 async function run() {
   const sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
@@ -20,6 +22,8 @@ async function run() {
     await runPublisherPoliciesMigration();
     await runJournalSidebarMigration();
     await runNotificationsMigration();
+    await ensureArticleSubmissionLink();
+    await ensureJournalInfoColumns();
     console.log('Migrations completed successfully.');
   } finally {
     await pool.end();

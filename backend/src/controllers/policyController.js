@@ -2,11 +2,6 @@ const crypto = require('crypto');
 const { query } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
-
-exports.markEnquiriesRead = asyncHandler(async (req, res) => {
-  await query('UPDATE publisher_policy_enquiries SET is_read = 1 WHERE is_read = 0');
-  res.json({ success: true });
-});
 const { makeSlug } = require('../utils/slug');
 const { sendMail } = require('../utils/mailer');
 const { sanitizeHtml } = require('../utils/sanitizeHtml');

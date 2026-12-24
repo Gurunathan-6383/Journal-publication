@@ -2,6 +2,7 @@ const { query } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
 const { markTableRead, safeUnreadCount } = require('../utils/notificationReadCutoff');
+const { syncSubmissionArticle, removeSubmissionArticle } = require('../utils/articlePublish');
 
 exports.unreadCount = asyncHandler(async (req, res) => {
   const unreadCount = await safeUnreadCount('article_submissions');
@@ -40,20 +41,41 @@ exports.update = asyncHandler(async (req, res) => {
   const { status, admin_notes } = req.body;
   const existing = await query('SELECT id FROM article_submissions WHERE id=? LIMIT 1', [req.params.id]);
   if (!existing.length) throw new AppError('Submission not found.', 404);
-  await query('UPDATE article_submissions SET status = COALESCE(?, status), admin_notes = COALESCE(?, admin_notes) WHERE id=?',
-    [status || null, admin_notes !== undefined ? admin_notes : null, req.params.id]);
-  // if admin_notes was explicitly passed as empty string, handle
+
+  const sets = [];
+  const params = [];
+  if (status !== undefined && status !== null && status !== '') {
+    sets.push('status = ?');
+    params.push(status);
+  }
   if (admin_notes !== undefined) {
-    await query('UPDATE article_submissions SET admin_notes=? WHERE id=?', [admin_notes, req.params.id]);
+    sets.push('admin_notes = ?');
+    params.push(admin_notes);
   }
-  if (status) {
-    await query('UPDATE article_submissions SET status=? WHERE id=?', [status, req.params.id]);
+  if (sets.length) {
+    params.push(req.params.id);
+    await query(`UPDATE article_submissions SET ${sets.join(', ')} WHERE id=?`, params);
   }
-  const rows = await query(`SELECT s.*, j.name AS journal_name FROM article_submissions s LEFT JOIN journals j ON j.id=s.journal_id WHERE s.id=?`, [req.params.id]);
-  res.json({ success: true, submission: rows[0] });
+
+  const rows = await query(
+    `SELECT s.*, j.name AS journal_name FROM article_submissions s LEFT JOIN journals j ON j.id=s.journal_id WHERE s.id=?`,
+    [req.params.id]
+  );
+  const updated = rows[0];
+
+  // Auto-publish/unpublish the linked public article based on the submission status.
+  try {
+    await syncSubmissionArticle(updated);
+  } catch (err) {
+    console.error(`Auto-publish sync failed for submission ${updated.id}:`, err.message);
+    throw new AppError(`Submission saved, but publishing the article failed: ${err.message}`, 500);
+  }
+
+  res.json({ success: true, submission: updated });
 });
 
 exports.remove = asyncHandler(async (req, res) => {
   await query('DELETE FROM article_submissions WHERE id=?', [req.params.id]);
+  await removeSubmissionArticle(req.params.id);
   res.json({ success: true, message: 'Submission deleted.' });
 });

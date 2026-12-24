@@ -2,6 +2,7 @@ const { query } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
 const { sendMail } = require('../utils/mailer');
+const { ensureJournalInfoColumns } = require('../utils/ensureJournalSchema');
 
 function parseJSON(val, fallback) {
   if (!val) return fallback;
@@ -58,8 +59,11 @@ exports.getHome = asyncHandler(async (req, res) => {
 });
 
 exports.listJournals = asyncHandler(async (req, res) => {
+  await ensureJournalInfoColumns();
   const { q } = req.query;
-  let sql = `SELECT id, name, slug, issn_print, issn_online, short_description, cover_image, subject_area, publication_frequency
+  let sql = `SELECT id, name, slug, issn_print, issn_online, short_description, cover_image,
+                    subject_area, year_started, publication_frequency, publication_format,
+                    language, review_process, contact_email
              FROM journals WHERE is_active = 1`;
   const params = [];
   if (q) { sql += ' AND (name LIKE ? OR subject_area LIKE ? OR short_description LIKE ?)'; params.push(`%${q}%`, `%${q}%`, `%${q}%`); }
@@ -69,6 +73,7 @@ exports.listJournals = asyncHandler(async (req, res) => {
 });
 
 exports.getJournalBySlug = asyncHandler(async (req, res) => {
+  await ensureJournalInfoColumns();
   const { slug } = req.params;
   const rows = await query('SELECT * FROM journals WHERE slug = ? AND is_active = 1 LIMIT 1', [slug]);
   if (!rows.length) throw new AppError('Journal not found.', 404);

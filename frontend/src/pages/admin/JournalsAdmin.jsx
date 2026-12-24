@@ -3,17 +3,49 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { assetUrl } from '../../api/client';
 import Modal from '../../components/ui/Modal';
+import RichTextEditor from '../../components/RichTextEditor';
 
-const empty = { name: '', slug: '', issn_print: '', issn_online: '', short_description: '', subject_area: '', publisher: 'S3 Publications', language: 'English', year_started: '', publication_frequency: '', publication_format: 'Online', review_process: 'Double-blind peer review', contact_email: '', is_active: 1 };
+const empty = {
+  name: '',
+  year_started: '',
+  publication_frequency: '',
+  publication_format: '',
+  language: '',
+  subject_area: '',
+  review_process: '',
+  contact_email: '',
+  short_description: '',
+  description: '',
+  is_active: 1,
+};
 
 export default function JournalsAdmin() {
   const [journals, setJournals] = useState([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
   const [cover, setCover] = useState(null);
+  const [coverPreview, setCoverPreview] = useState('');
+  const [fileKey, setFileKey] = useState(0);
 
   const load = async () => { const res = await api.get('/admin/journals'); setJournals(res.data.journals || []); };
   useEffect(() => { load().catch(() => {}); }, []);
+
+  useEffect(() => {
+    if (!cover) { setCoverPreview(''); return; }
+    const url = URL.createObjectURL(cover);
+    setCoverPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [cover]);
+
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  const resetForm = () => {
+    setForm(empty);
+    setCover(null);
+    setFileKey((k) => k + 1);
+  };
+
+  const closeModal = () => { setOpen(false); resetForm(); };
 
   const save = async (e) => {
     e.preventDefault();
@@ -23,7 +55,8 @@ export default function JournalsAdmin() {
       if (cover) fd.append('cover_image', cover);
       await api.post('/admin/journals', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       toast.success('Journal created.');
-      setOpen(false); setForm(empty); setCover(null); load();
+      closeModal();
+      load();
     } catch (err) { toast.error(err?.response?.data?.message || 'Failed to create journal.'); }
   };
 
@@ -41,7 +74,7 @@ export default function JournalsAdmin() {
           <h1 className="text-2xl font-bold text-gray-900">Journal Management</h1>
           <p className="text-gray-500 mt-1">Create and manage journals. Each journal gets its own details page and sidebar menu.</p>
         </div>
-        <button className="btn-primary" onClick={() => { setForm(empty); setCover(null); setOpen(true); }}>Add Journal</button>
+        <button className="btn-primary" onClick={() => { resetForm(); setOpen(true); }}>Add Journal</button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -60,7 +93,7 @@ export default function JournalsAdmin() {
               </div>
               <p className="text-sm text-gray-600 mt-3 line-clamp-2">{j.short_description || 'No short description yet.'}</p>
               <div className="mt-4 flex gap-2 flex-wrap">
-                <Link to={`/admin/journals/${j.id}`} className="btn-primary !py-2 !px-4 text-sm">Manage</Link>
+                <Link to={`/admin/journals/${j.id}`} className="btn-primary !py-2 !px-4 text-sm">Manage / Edit</Link>
                 <Link to={`/journals/${j.slug}`} target="_blank" className="btn-secondary !py-2 !px-4 text-sm">View</Link>
                 <button onClick={() => del(j.id)} className="px-4 py-2 text-sm font-medium rounded-md border border-red-200 text-red-600 hover:bg-red-50">Delete</button>
               </div>
@@ -70,25 +103,29 @@ export default function JournalsAdmin() {
         {journals.length === 0 && <div className="admin-card p-10 text-center text-gray-500 md:col-span-2 xl:col-span-3">No journals yet. Click "Add Journal" to create one.</div>}
       </div>
 
-      <Modal open={open} title="Add New Journal" onClose={() => setOpen(false)} maxWidth="max-w-4xl">
+      <Modal open={open} title="Add New Journal" onClose={closeModal} maxWidth="max-w-4xl">
         <form onSubmit={save} className="space-y-4">
+          <h2 className="text-lg font-semibold text-gray-900">Journal Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="md:col-span-2"><label className="admin-label">Journal Name *</label><input className="admin-input" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required /></div>
-            <div><label className="admin-label">Slug (optional)</label><input className="admin-input" value={form.slug} onChange={e=>setForm({...form,slug:e.target.value})} placeholder="auto-from-name" /></div>
-            <div><label className="admin-label">Subject Area</label><input className="admin-input" value={form.subject_area} onChange={e=>setForm({...form,subject_area:e.target.value})} /></div>
-            <div><label className="admin-label">ISSN (Print)</label><input className="admin-input" value={form.issn_print} onChange={e=>setForm({...form,issn_print:e.target.value})} /></div>
-            <div><label className="admin-label">ISSN (Online)</label><input className="admin-input" value={form.issn_online} onChange={e=>setForm({...form,issn_online:e.target.value})} /></div>
-            <div><label className="admin-label">Frequency</label><input className="admin-input" value={form.publication_frequency} onChange={e=>setForm({...form,publication_frequency:e.target.value})} placeholder="Monthly / Quarterly" /></div>
-            <div><label className="admin-label">Year Started</label><input className="admin-input" value={form.year_started} onChange={e=>setForm({...form,year_started:e.target.value})} /></div>
-            <div><label className="admin-label">Publication Format</label><input className="admin-input" value={form.publication_format} onChange={e=>setForm({...form,publication_format:e.target.value})} /></div>
-            <div><label className="admin-label">Language</label><input className="admin-input" value={form.language} onChange={e=>setForm({...form,language:e.target.value})} /></div>
-            <div><label className="admin-label">Review Process</label><input className="admin-input" value={form.review_process} onChange={e=>setForm({...form,review_process:e.target.value})} /></div>
-            <div><label className="admin-label">Contact Email</label><input className="admin-input" value={form.contact_email} onChange={e=>setForm({...form,contact_email:e.target.value})} /></div>
-            <div className="md:col-span-2"><label className="admin-label">Short Description</label><textarea className="admin-input min-h-[90px]" value={form.short_description} onChange={e=>setForm({...form,short_description:e.target.value})} /></div>
-            <div className="md:col-span-2"><label className="admin-label">Cover Image</label><input type="file" accept="image/*" onChange={e=>setCover(e.target.files?.[0]||null)} className="block w-full text-sm" /></div>
+            <div className="md:col-span-2"><label className="admin-label">Journal Name *</label><input className="admin-input" value={form.name} onChange={e=>set('name', e.target.value)} required /></div>
+            <div><label className="admin-label">Year Started</label><input className="admin-input" value={form.year_started} onChange={e=>set('year_started', e.target.value)} placeholder="2026" /></div>
+            <div><label className="admin-label">Frequency</label><input className="admin-input" value={form.publication_frequency} onChange={e=>set('publication_frequency', e.target.value)} placeholder="Two issues per year" /></div>
+            <div className="md:col-span-2"><label className="admin-label">Format of Publication</label><input className="admin-input" value={form.publication_format} onChange={e=>set('publication_format', e.target.value)} placeholder="Fully Open Access and Online" /></div>
+            <div><label className="admin-label">Language</label><input className="admin-input" value={form.language} onChange={e=>set('language', e.target.value)} placeholder="English" /></div>
+            <div><label className="admin-label">Subject</label><input className="admin-input" value={form.subject_area} onChange={e=>set('subject_area', e.target.value)} placeholder="Multidisciplinary Subjects" /></div>
+            <div><label className="admin-label">Review Process</label><input className="admin-input" value={form.review_process} onChange={e=>set('review_process', e.target.value)} placeholder="Peer Review" /></div>
+            <div><label className="admin-label">Any Queries / Contact Email</label><input type="email" className="admin-input" value={form.contact_email} onChange={e=>set('contact_email', e.target.value)} placeholder="ai@jpub.org" /></div>
+            <div className="md:col-span-2"><label className="admin-label">Short Description</label><textarea className="admin-input min-h-[90px]" value={form.short_description} onChange={e=>set('short_description', e.target.value)} /></div>
+            <div className="md:col-span-2"><label className="admin-label">About / Journal Description</label><RichTextEditor value={form.description} onChange={v=>set('description', v)} /></div>
+            <div className="md:col-span-2">
+              <label className="admin-label">Journal Poster / Cover Image</label>
+              {coverPreview && <img src={coverPreview} alt="Journal poster preview" className="h-32 rounded border mb-2 object-contain bg-orange-50/40" />}
+              <input key={fileKey} type="file" accept="image/*" onChange={e=>setCover(e.target.files?.[0]||null)} className="block w-full text-sm" />
+              {cover && <p className="text-xs text-gray-500 mt-1">Selected: {cover.name}. Choose another file to replace it before saving.</p>}
+            </div>
           </div>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!Number(form.is_active)} onChange={e=>setForm({...form,is_active:e.target.checked?1:0})} /> Active</label>
-          <div className="flex justify-end gap-3"><button type="button" className="btn-secondary" onClick={()=>setOpen(false)}>Cancel</button><button type="submit" className="btn-primary">Create Journal</button></div>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!Number(form.is_active)} onChange={e=>set('is_active', e.target.checked?1:0)} /> Active (visible on website)</label>
+          <div className="flex justify-end gap-3"><button type="button" className="btn-secondary" onClick={closeModal}>Cancel</button><button type="submit" className="btn-primary">Create Journal</button></div>
         </form>
       </Modal>
     </div>

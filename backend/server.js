@@ -7,6 +7,8 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 const app = require('./src/app');
 const { ping, formatDbError } = require('./src/config/db');
 const { ensureNotificationColumns } = require('./src/migrations/notificationsMigration');
+const { ensureArticleSubmissionLink } = require('./src/utils/articlePublish');
+const { ensureJournalInfoColumns } = require('./src/utils/ensureJournalSchema');
 
 const PORT = process.env.PORT || 5000;
 
@@ -29,6 +31,16 @@ async function start() {
       await ensureNotificationColumns();
     } catch (err) {
       console.error('Notification column auto-migration failed (non-fatal):', err.message);
+    }
+    try {
+      await ensureArticleSubmissionLink();
+    } catch (err) {
+      console.error('Article submission link auto-migration failed (non-fatal):', err.message);
+    }
+    try {
+      await ensureJournalInfoColumns();
+    } catch (err) {
+      console.error('Journal info column auto-migration failed (non-fatal):', err.message);
     }
   }
 
