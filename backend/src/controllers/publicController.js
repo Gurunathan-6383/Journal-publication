@@ -75,7 +75,10 @@ exports.listJournals = asyncHandler(async (req, res) => {
 exports.getJournalBySlug = asyncHandler(async (req, res) => {
   await ensureJournalInfoColumns();
   const { slug } = req.params;
-  const rows = await query('SELECT * FROM journals WHERE slug = ? AND is_active = 1 LIMIT 1', [slug]);
+  let rows = await query('SELECT * FROM journals WHERE slug = ? AND is_active = 1 LIMIT 1', [slug]);
+  if (!rows.length && (slug === 'ijctm' || slug === 'default')) {
+    rows = await query('SELECT * FROM journals WHERE is_active = 1 ORDER BY id ASC LIMIT 1');
+  }
   if (!rows.length) throw new AppError('Journal not found.', 404);
   const journal = rows[0];
 
@@ -239,8 +242,21 @@ async function generateUniqueReferenceId() {
 
 exports.createSubmission = asyncHandler(async (req, res) => {
   const b = req.body;
-  if (!b.manuscript_title || !b.author_name || !b.author_email || !b.journal_id) {
-    throw new AppError('Manuscript title, journal, author name, and author email are required.', 400);
+  if (!b.manuscript_title || !b.author_name || !b.author_email) {
+    throw new AppError('Manuscript title, author name, and author email are required.', 400);
+  }
+  let journalId = b.journal_id;
+  if (!journalId) {
+    const ijctmRows = await query(
+      "SELECT id FROM journals WHERE slug = 'ijctm' AND is_active = 1 LIMIT 1"
+    );
+    if (ijctmRows.length) {
+      journalId = ijctmRows[0].id;
+    } else {
+      const fallbackRows = await query('SELECT id FROM journals WHERE is_active = 1 ORDER BY id ASC LIMIT 1');
+      if (!fallbackRows.length) throw new AppError('Journal configuration not found.', 400);
+      journalId = fallbackRows[0].id;
+    }
   }
   const manuscriptFile = req.file ? `/uploads/documents/${req.file.filename}` : (b.manuscript_file || null);
 
@@ -254,7 +270,7 @@ exports.createSubmission = asyncHandler(async (req, res) => {
          (reference_id, journal_id, manuscript_title, article_type, author_name, author_email, author_phone, institution, co_authors, abstract, keywords, manuscript_file, cover_letter, declaration, status)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Submitted')`,
         [
-          ref, b.journal_id, b.manuscript_title, b.article_type || 'Research Article', b.author_name, b.author_email,
+          ref, journalId, b.manuscript_title, b.article_type || 'Research Article', b.author_name, b.author_email,
           b.author_phone || null, b.institution || null, b.co_authors || null, b.abstract || null, b.keywords || null,
           manuscriptFile, b.cover_letter || null, b.declaration ? 1 : 0
         ]

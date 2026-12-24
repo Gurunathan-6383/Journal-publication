@@ -41,15 +41,17 @@ export default function App() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/journals" element={<JournalsPage />} />
+        <Route path="/" element={<JournalDetailsPage />} />
+        <Route path="/journals" element={<Navigate to="/" replace />} />
         <Route path="/journals/:slug" element={<JournalDetailsPage />} />
         <Route path="/journals/:slug/page/:pageSlug" element={<JournalPageView />} />
         <Route path="/journals/:slug/article/:articleSlug" element={<ArticlePage />} />
-        <Route path="/submit-article" element={<SubmitArticlePage />} />
+        <Route path="/article-submission" element={<SubmitArticlePage />} />
+        <Route path="/submit-article" element={<Navigate to="/article-submission" replace />} />
         <Route path="/policies" element={<PoliciesPage />} />
         <Route path="/policies/:slug" element={<PolicyDetailPage />} />
-        <Route path="/join-as-editor" element={<JoinEditorPage />} />
+        <Route path="/join-us" element={<JoinEditorPage />} />
+        <Route path="/join-as-editor" element={<Navigate to="/join-us" replace />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/track-submission" element={<TrackSubmissionPage />} />
       </Route>

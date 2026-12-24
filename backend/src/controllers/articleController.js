@@ -50,11 +50,12 @@ exports.create = asyncHandler(async (req, res) => {
   if (dup.length) slug = `${slugBase}-${Date.now().toString().slice(-5)}`;
 
   const pdfPath = req.file ? toPublicPath(req.file) : (b.pdf_path || null);
+  const allowExport = b.allow_export === true || b.allow_export === 1 || b.allow_export === '1' || b.allow_export === 'true' ? 1 : 0;
   const result = await query(
-    `INSERT INTO articles (journal_id, volume_id, issue_id, title, slug, article_type, abstract, keywords, doi, pages, received_date, accepted_date, published_date, pdf_path, status, is_featured)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO articles (journal_id, volume_id, issue_id, title, slug, article_type, abstract, keywords, doi, pages, received_date, accepted_date, published_date, pdf_path, status, is_featured, allow_export)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [b.journal_id, b.volume_id || null, b.issue_id || null, b.title, slug, b.article_type || 'Research Article', b.abstract || null, b.keywords || null,
-     b.doi || null, b.pages || null, b.received_date || null, b.accepted_date || null, b.published_date || null, pdfPath, b.status || 'published', b.is_featured ? 1 : 0]
+     b.doi || null, b.pages || null, b.received_date || null, b.accepted_date || null, b.published_date || null, pdfPath, b.status || 'published', b.is_featured ? 1 : 0, allowExport]
   );
   const articleId = result.insertId;
   const authors = parseAuthors(b.authors);
@@ -84,11 +85,14 @@ exports.update = asyncHandler(async (req, res) => {
     slug = dup.length ? `${base}-${id}` : base;
   }
   const pdfPath = req.file ? toPublicPath(req.file) : (b.pdf_path ?? old.pdf_path);
+  const allowExport = b.allow_export === undefined
+    ? (old.allow_export ? 1 : 0)
+    : (b.allow_export === true || b.allow_export === 1 || b.allow_export === '1' || b.allow_export === 'true' ? 1 : 0);
   await query(
-    `UPDATE articles SET journal_id=?, volume_id=?, issue_id=?, title=?, slug=?, article_type=?, abstract=?, keywords=?, doi=?, pages=?, received_date=?, accepted_date=?, published_date=?, pdf_path=?, status=?, is_featured=?
+    `UPDATE articles SET journal_id=?, volume_id=?, issue_id=?, title=?, slug=?, article_type=?, abstract=?, keywords=?, doi=?, pages=?, received_date=?, accepted_date=?, published_date=?, pdf_path=?, status=?, is_featured=?, allow_export=?
      WHERE id=?`,
     [b.journal_id ?? old.journal_id, b.volume_id || null, b.issue_id || null, b.title ?? old.title, slug, b.article_type ?? old.article_type, b.abstract ?? old.abstract,
-     b.keywords ?? old.keywords, b.doi ?? old.doi, b.pages ?? old.pages, b.received_date || null, b.accepted_date || null, b.published_date || null, pdfPath, b.status ?? old.status, b.is_featured ? 1 : 0, id]
+     b.keywords ?? old.keywords, b.doi ?? old.doi, b.pages ?? old.pages, b.received_date || null, b.accepted_date || null, b.published_date || null, pdfPath, b.status ?? old.status, b.is_featured ? 1 : 0, allowExport, id]
   );
 
   if (b.authors !== undefined) {

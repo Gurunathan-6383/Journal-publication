@@ -10,9 +10,7 @@ import api from '../api/client';
 
 const nav = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/navigation', label: 'Navbar Management', icon: Menu },
-  { to: '/admin/home', label: 'Home Page', icon: Home },
-  { to: '/admin/journals', label: 'Journals', icon: BookOpen },
+  { to: '/admin/journals', label: 'Journal Management', icon: BookOpen },
   { to: '/admin/journal-sidebar', label: 'Journal Sidebar Management', icon: List },
   { to: '/admin/articles', label: 'Articles', icon: FileText },
   { to: '/admin/submissions', label: 'Submissions', icon: Inbox },
@@ -185,8 +183,8 @@ export default function AdminLayout() {
         <div className="flex-1 min-w-0">
           <header className="h-16 bg-white border-b border-gray-200 sticky top-0 z-20 px-6 flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm text-gray-500">S3 Publications Admin</p>
-              <p className="font-semibold text-gray-900">Manage your publishing platform</p>
+              <p className="text-sm text-gray-500">S3 Publications — IJCTM</p>
+              <p className="font-semibold text-gray-900">IJCTM Journal Management System</p>
             </div>
             <div className="flex items-center gap-4">
               <div className="text-right hidden sm:block">

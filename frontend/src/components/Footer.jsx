@@ -1,18 +1,16 @@
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, BookOpen, ArrowRight } from 'lucide-react';
 
-export default function Footer({ settings, navigation, announcements }) {
+export default function Footer({ settings }) {
   const siteName = settings?.site_name || 'S3 Publications';
-  const nav = (navigation && navigation.length ? navigation : []).filter(n => !n.location || n.location === 'header').slice(0, 6);
-  const fallbackNav = [
+  const links = [
     { label: 'Home', path: '/' },
-    { label: 'Journals', path: '/journals' },
-    { label: 'Article Submission', path: '/submit-article' },
-    { label: 'Publisher Policies', path: '/policies' },
-    { label: 'Join as Editor', path: '/join-as-editor' },
+    { label: 'Article Submission', path: '/article-submission' },
+    { label: 'Track Submission', path: '/track-submission' },
+    { label: 'Policies', path: '/policies' },
+    { label: 'Join Us', path: '/join-us' },
     { label: 'Contact', path: '/contact' },
   ];
-  const links = nav.length ? nav : fallbackNav;
 
   return (
     <footer className="bg-gray-950 text-gray-300">

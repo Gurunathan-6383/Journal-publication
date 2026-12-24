@@ -67,6 +67,21 @@ export default function SettingsAdmin() {
             ))}
           </div>
         </div>
+        <div className="admin-card p-6">
+          <h2 className="font-semibold text-gray-900 mb-4">Article Export</h2>
+          <div className="flex items-center gap-3">
+            <input
+              id="allow_export"
+              type="checkbox"
+              className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+              checked={settings.allow_export === 'true' || settings.allow_export === '1' || settings.allow_export === true}
+              onChange={e => set('allow_export', e.target.checked ? 'true' : 'false')}
+            />
+            <label htmlFor="allow_export" className="text-sm font-medium text-gray-700 cursor-pointer">
+              Allow Export (Enable Export option on all published articles)
+            </label>
+          </div>
+        </div>
         <div className="flex justify-end"><button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Saving...' : 'Save Settings'}</button></div>
       </form>
     </div>

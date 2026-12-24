@@ -236,6 +236,7 @@ CREATE TABLE IF NOT EXISTS articles (
   pdf_path VARCHAR(500) NULL,
   status ENUM('draft','published','archived') NOT NULL DEFAULT 'published',
   is_featured TINYINT(1) NOT NULL DEFAULT 0,
+  allow_export TINYINT(1) NOT NULL DEFAULT 0,
   views INT NOT NULL DEFAULT 0,
   submission_id INT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

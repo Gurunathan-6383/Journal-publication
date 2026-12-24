@@ -4,7 +4,7 @@ import api, { assetUrl } from '../../api/client';
 import Modal from '../../components/ui/Modal';
 import RichTextEditor from '../../components/RichTextEditor';
 
-const empty = { journal_id:'', volume_id:'', issue_id:'', title:'', slug:'', article_type:'Research Article', abstract:'', keywords:'', doi:'', pages:'', received_date:'', accepted_date:'', published_date:'', status:'published', is_featured:0, pdf_path:'' };
+const empty = { journal_id:'', volume_id:'', issue_id:'', title:'', slug:'', article_type:'Research Article', abstract:'', keywords:'', doi:'', pages:'', received_date:'', accepted_date:'', published_date:'', status:'published', is_featured:0, allow_export:0, pdf_path:'' };
 
 export default function ArticlesAdmin() {
   const [articles, setArticles] = useState([]);
@@ -145,6 +145,18 @@ export default function ArticlesAdmin() {
             <div><label className="admin-label">Accepted Date</label><input type="date" className="admin-input" value={form.accepted_date||''} onChange={e=>set('accepted_date',e.target.value)} /></div>
             <div><label className="admin-label">Published Date</label><input type="date" className="admin-input" value={form.published_date||''} onChange={e=>set('published_date',e.target.value)} /></div>
             <div><label className="admin-label">Status</label><select className="admin-input" value={form.status} onChange={e=>set('status',e.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></div>
+            <div className="flex items-center gap-2 pt-6">
+              <input
+                id="allow_export"
+                type="checkbox"
+                checked={Boolean(form.allow_export)}
+                onChange={e=>set('allow_export', e.target.checked ? 1 : 0)}
+                className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+              />
+              <label htmlFor="allow_export" className="text-sm font-medium text-gray-700 cursor-pointer">
+                Allow Export (Enable article PDF export)
+              </label>
+            </div>
             <div className="md:col-span-2"><label className="admin-label">Keywords</label><input className="admin-input" value={form.keywords||''} onChange={e=>set('keywords',e.target.value)} placeholder="keyword1, keyword2" /></div>
             <div className="md:col-span-2"><label className="admin-label">Abstract</label><RichTextEditor value={form.abstract||''} onChange={v=>set('abstract',v)} /></div>
             <div className="md:col-span-2">

@@ -13,6 +13,7 @@ router.get('/journals/:slug/export/word', exportCtrl.exportJournalDocx);
 router.get('/journals/:slug/export/docx', exportCtrl.exportJournalDocx);
 router.get('/journals/:slug/page/:pageSlug', ctrl.getJournalPage);
 router.get('/articles/:slug', ctrl.getArticleBySlug);
+router.get('/articles/:id/export/pdf', exportCtrl.exportArticlePdf);
 
 // Publisher policies (dynamic)
 router.get('/publisher-policies', policyCtrl.getPublicPage);

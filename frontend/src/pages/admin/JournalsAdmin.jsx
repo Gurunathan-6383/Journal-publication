@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { assetUrl } from '../../api/client';
 import Modal from '../../components/ui/Modal';
@@ -20,14 +20,28 @@ const empty = {
 };
 
 export default function JournalsAdmin() {
+  const navigate = useNavigate();
   const [journals, setJournals] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
   const [cover, setCover] = useState(null);
   const [coverPreview, setCoverPreview] = useState('');
   const [fileKey, setFileKey] = useState(0);
 
-  const load = async () => { const res = await api.get('/admin/journals'); setJournals(res.data.journals || []); };
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await api.get('/admin/journals');
+      const list = res.data.journals || [];
+      setJournals(list);
+      if (list.length > 0) {
+        navigate(`/admin/journals/${list[0].id}`, { replace: true });
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => { load().catch(() => {}); }, []);
 
   useEffect(() => {

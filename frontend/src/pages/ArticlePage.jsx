@@ -9,13 +9,22 @@ export default function ArticlePage() {
   const { slug, articleSlug } = useParams();
   const [article, setArticle] = useState(null);
   const [related, setRelated] = useState([]);
+  const [allowExport, setAllowExport] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     setLoading(true);
-    api.get(`/public/articles/${articleSlug}`)
-      .then((res) => { setArticle(res.data.article); setRelated(res.data.related || []); })
+    Promise.all([
+      api.get(`/public/articles/${articleSlug}`),
+      api.get('/public/settings').catch(() => ({ data: { settings: {} } })),
+    ])
+      .then(([res, settingsRes]) => {
+        setArticle(res.data.article);
+        setRelated(res.data.related || []);
+        const val = settingsRes.data?.settings?.allow_export;
+        setAllowExport(val === 'true' || val === '1' || val === true);
+      })
       .catch((err) => setError(err?.response?.data?.message || 'Article not found.'))
       .finally(() => setLoading(false));
   }, [articleSlug]);
@@ -94,6 +103,29 @@ export default function ArticlePage() {
                 <a href={assetUrl(article.pdf_path)} target="_blank" rel="noreferrer" className="btn-primary">
                   <Download size={18} /> Download PDF
                 </a>
+              )}
+              {allowExport && (!article.status || article.status === 'published') && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const res = await api.get(`/public/articles/${article.id}/export/pdf`, { responseType: 'blob' });
+                      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `${(article.slug || `article-${article.id}`).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+                      document.body.appendChild(a);
+                      a.click();
+                      a.remove();
+                      window.URL.revokeObjectURL(url);
+                    } catch {
+                      alert('Export is not available for this article.');
+                    }
+                  }}
+                  className="btn-outline"
+                >
+                  <Download size={18} /> Export
+                </button>
               )}
               {doiUrl && (
                 <a href={doiUrl} target="_blank" rel="noreferrer" className="btn-outline">

@@ -1,5 +1,13 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+
+const GUIDELINES_SLUGS = new Set(['author-guidelines', 'reviewer-guidelines', 'editor-guidelines']);
+const POLICIES_SLUGS = new Set([
+  'ethical-principles-and-publication-policy',
+  'publication-policy',
+  'open-access-policy',
+]);
 
 export default function JournalSidebar({ journal, menu = [] }) {
   const location = useLocation();
@@ -26,6 +34,39 @@ export default function JournalSidebar({ journal, menu = [] }) {
     return location.pathname === href || location.pathname.startsWith(href + '?');
   };
 
+  const guidelineChildren = items.filter((m) => GUIDELINES_SLUGS.has(m.slug));
+  const policyChildren = items.filter((m) => POLICIES_SLUGS.has(m.slug));
+
+  const [openGroups, setOpenGroups] = useState(() => ({
+    guidelines: guidelineChildren.some((m) => isActive(m)),
+    policies: policyChildren.some((m) => isActive(m)),
+  }));
+
+  const toggleGroup = (key) => {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const entries = [];
+  let addedGuidelines = false;
+  let addedPolicies = false;
+  for (const item of items) {
+    if (GUIDELINES_SLUGS.has(item.slug)) {
+      if (!addedGuidelines) {
+        entries.push({ type: 'group', key: 'guidelines', label: 'Guidelines', children: guidelineChildren });
+        addedGuidelines = true;
+      }
+      continue;
+    }
+    if (POLICIES_SLUGS.has(item.slug)) {
+      if (!addedPolicies) {
+        entries.push({ type: 'group', key: 'policies', label: 'Policies', children: policyChildren });
+        addedPolicies = true;
+      }
+      continue;
+    }
+    entries.push({ type: 'item', item });
+  }
+
   return (
     <aside className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden sticky top-24">
       <div className="bg-brand-500 text-white px-5 py-4">
@@ -37,7 +78,55 @@ export default function JournalSidebar({ journal, menu = [] }) {
           <p className="p-4 text-sm text-gray-500">Menu items will appear here.</p>
         ) : (
           <ul className="space-y-0.5">
-            {items.map((item) => {
+            {entries.map((entry) => {
+              if (entry.type === 'group') {
+                const isOpen = Boolean(openGroups[entry.key]);
+                const groupActive = entry.children.some((c) => isActive(c));
+                const btnCls = `w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+                  groupActive ? 'bg-brand-50 text-brand-700' : 'text-gray-700 hover:bg-orange-50 hover:text-brand-600'
+                }`;
+                return (
+                  <li key={entry.key}>
+                    <button type="button" onClick={() => toggleGroup(entry.key)} className={btnCls}>
+                      <span>{entry.label}</span>
+                      {isOpen ? (
+                        <ChevronDown size={15} className={groupActive ? 'text-brand-500' : 'text-gray-400'} />
+                      ) : (
+                        <ChevronRight size={15} className={groupActive ? 'text-brand-500' : 'text-gray-400'} />
+                      )}
+                    </button>
+                    {isOpen && (
+                      <ul className="mt-0.5 ml-3 pl-2 border-l border-orange-200 space-y-0.5">
+                        {entry.children.map((child) => {
+                          const href = resolveHref(child);
+                          const active = isActive(child);
+                          const external = child.menu_type === 'link' && child.link_url;
+                          const cls = `flex items-center justify-between gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                            active ? 'bg-brand-50 text-brand-700' : 'text-gray-700 hover:bg-orange-50 hover:text-brand-600'
+                          }`;
+                          return (
+                            <li key={child.id}>
+                              {external ? (
+                                <a href={href} target="_blank" rel="noreferrer" className={cls}>
+                                  <span>{child.label}</span>
+                                  <ChevronRight size={14} className={active ? 'text-brand-500' : 'text-gray-400'} />
+                                </a>
+                              ) : (
+                                <Link to={href} className={cls}>
+                                  <span>{child.label}</span>
+                                  <ChevronRight size={14} className={active ? 'text-brand-500' : 'text-gray-400'} />
+                                </Link>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </li>
+                );
+              }
+
+              const { item } = entry;
               const href = resolveHref(item);
               const active = isActive(item);
               const external = item.menu_type === 'link' && item.link_url;

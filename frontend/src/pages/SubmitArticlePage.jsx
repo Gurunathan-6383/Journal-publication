@@ -1,19 +1,14 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { CheckCircle2, Upload } from 'lucide-react';
 import api from '../api/client';
 import Seo from '../components/Seo';
 
 export default function SubmitArticlePage() {
-  const [searchParams] = useSearchParams();
-  const preselectedJournal = searchParams.get('journal') || '';
-  const [journals, setJournals] = useState([]);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [fileName, setFileName] = useState('');
   const [form, setForm] = useState({
-    journal_id: preselectedJournal,
     manuscript_title: '',
     article_type: 'Research Article',
     author_name: '',
@@ -27,16 +22,10 @@ export default function SubmitArticlePage() {
     declaration: false,
   });
 
-  useEffect(() => {
-    api.get('/public/journals').then(res => setJournals(res.data.journals || [])).catch(() => {});
-  }, []);
-  useEffect(() => { if (preselectedJournal) setForm(f => ({ ...f, journal_id: preselectedJournal })); }, [preselectedJournal]);
-
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (!form.journal_id) return toast.error('Please select a journal.');
     if (!form.declaration) return toast.error('Please confirm the declaration.');
     const file = e.target.manuscript_file?.files?.[0];
     if (!file) return toast.error('Please upload your manuscript file (PDF).');
@@ -51,7 +40,7 @@ export default function SubmitArticlePage() {
       toast.success('Submission received successfully.');
       e.target.reset();
       setFileName('');
-      setForm({ journal_id: preselectedJournal, manuscript_title: '', article_type: 'Research Article', author_name: '', author_email: '', author_phone: '', institution: '', co_authors: '', abstract: '', keywords: '', cover_letter: '', declaration: false });
+      setForm({ manuscript_title: '', article_type: 'Research Article', author_name: '', author_email: '', author_phone: '', institution: '', co_authors: '', abstract: '', keywords: '', cover_letter: '', declaration: false });
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Submission failed. Please try again.');
     } finally {
@@ -61,7 +50,7 @@ export default function SubmitArticlePage() {
 
   return (
     <div>
-      <Seo title="Article Submission" description="Submit your manuscript to S3 Publications journals." />
+      <Seo title="Article Submission" description="Submit your manuscript to IJCTM (International Journal of Computational Techniques and Methods)." />
       <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
         <div className="container-page">
           <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">Author Portal</p>
@@ -89,13 +78,6 @@ export default function SubmitArticlePage() {
 
             <form onSubmit={onSubmit} className="bg-white border border-gray-200 rounded-xl p-6 md:p-8 shadow-soft space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="md:col-span-2">
-                  <label className="label">Select Journal <span className="text-red-500">*</span></label>
-                  <select className="input" value={form.journal_id} onChange={(e) => set('journal_id', e.target.value)} required>
-                    <option value="">-- Select a Journal --</option>
-                    {journals.map(j => <option key={j.id} value={j.id}>{j.name}</option>)}
-                  </select>
-                </div>
                 <div className="md:col-span-2">
                   <label className="label">Manuscript Title <span className="text-red-500">*</span></label>
                   <input className="input" value={form.manuscript_title} onChange={(e) => set('manuscript_title', e.target.value)} required placeholder="Enter the full manuscript title" />

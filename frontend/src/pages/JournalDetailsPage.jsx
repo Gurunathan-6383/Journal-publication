@@ -7,48 +7,12 @@ import Loading from '../components/ui/Loading';
 import JournalSidebar from '../components/JournalSidebar';
 
 export default function JournalDetailsPage() {
-  const { slug } = useParams();
+  const { slug: paramSlug } = useParams();
+  const slug = paramSlug || 'ijctm';
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [exportOpen, setExportOpen] = useState(false);
-  const [exportingType, setExportingType] = useState(null);
-  const [exportError, setExportError] = useState('');
   const [query, setQuery] = useState('');
-
-  const handleExport = async (type) => {
-    if (!data?.journal) return;
-    setExportOpen(false);
-    setExportingType(type);
-    setExportError('');
-    const endpoint = type === 'pdf' ? 'pdf' : 'word';
-    try {
-      const res = await api.get(`/public/journals/${slug}/export/${endpoint}`, {
-        responseType: 'blob',
-      });
-      const safeName = (data.journal.name || 'Journal_Details')
-        .replace(/[^a-zA-Z0-9\s_-]/g, '')
-        .trim()
-        .replace(/\s+/g, '_') || 'Journal_Details';
-      const blob = new Blob([res.data], {
-        type: type === 'pdf'
-          ? 'application/pdf'
-          : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${safeName}.${type}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
-    } catch (err) {
-      setExportError(err?.response?.data?.message || `Failed to export ${type.toUpperCase()}. Please try again.`);
-    } finally {
-      setExportingType(null);
-    }
-  };
 
   useEffect(() => {
     setLoading(true);
@@ -97,7 +61,7 @@ export default function JournalDetailsPage() {
       <div className="container-page py-20 text-center">
         <h1 className="text-2xl font-bold text-gray-900">Journal not found</h1>
         <p className="text-gray-600 mt-2">{error || 'The journal you are looking for does not exist.'}</p>
-        <Link to="/journals" className="btn-primary mt-6">Back to Journals</Link>
+        <Link to="/" className="btn-primary mt-6">Back to Home</Link>
       </div>
     );
   }
@@ -117,13 +81,13 @@ export default function JournalDetailsPage() {
       {/* Header / Banner */}
       <section className="bg-orange-50/60 border-b border-orange-100 py-8">
         <div className="container-page">
-          <div className="flex items-center gap-2 text-sm text-gray-500 mb-4 flex-wrap">
-            <Link to="/" className="hover:text-brand-600">Home</Link>
-            <ChevronRight size={14} />
-            <Link to="/journals" className="hover:text-brand-600">Journals</Link>
-            <ChevronRight size={14} />
-            <span className="text-gray-700 font-medium line-clamp-1">{journal.name}</span>
-          </div>
+          {paramSlug && (
+            <div className="flex items-center gap-2 text-sm text-gray-500 mb-4 flex-wrap">
+              <Link to="/" className="hover:text-brand-600">Home</Link>
+              <ChevronRight size={14} />
+              <span className="text-gray-700 font-medium line-clamp-1">{journal.name}</span>
+            </div>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-8 items-start">
             <div className="bg-white border border-orange-200 rounded-xl p-3 shadow-sm">
               <div className="aspect-[3/4] bg-orange-50 rounded-lg overflow-hidden flex items-center justify-center">
@@ -154,43 +118,9 @@ export default function JournalDetailsPage() {
               </div>
               <p className="mt-4 text-gray-600 leading-7 max-w-4xl">{journal.short_description}</p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link to={`/submit-article?journal=${journal.id}`} className="btn-primary !py-2.5">Submit Article</Link>
+                <Link to="/article-submission" className="btn-primary !py-2.5">Submit Article</Link>
                 <Link to={`/journals/${journal.slug}/page/author-guidelines`} className="btn-outline !py-2.5">Author Guidelines</Link>
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setExportOpen((prev) => !prev)}
-                    disabled={Boolean(exportingType)}
-                    className="btn-outline !py-2.5 inline-flex items-center gap-2 disabled:opacity-60"
-                  >
-                    <Download size={16} />
-                    {exportingType === 'pdf' ? 'Exporting PDF...' : exportingType === 'docx' ? 'Exporting Word...' : 'Export'}
-                  </button>
-                  {exportOpen && (
-                    <div className="absolute left-0 mt-2 w-52 bg-white border border-orange-200 rounded-lg shadow-lg z-30 py-1">
-                      <button
-                        type="button"
-                        onClick={() => handleExport('pdf')}
-                        className="w-full text-left px-4 py-2.5 text-sm text-gray-800 hover:bg-orange-50 hover:text-brand-600 flex items-center gap-2"
-                      >
-                        <Download size={15} className="text-brand-500" />
-                        Export as PDF (.pdf)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleExport('docx')}
-                        className="w-full text-left px-4 py-2.5 text-sm text-gray-800 hover:bg-orange-50 hover:text-brand-600 flex items-center gap-2"
-                      >
-                        <FileText size={15} className="text-brand-500" />
-                        Export as Word (.docx)
-                      </button>
-                    </div>
-                  )}
-                </div>
               </div>
-              {exportError && (
-                <p className="mt-3 text-sm text-red-600">{exportError}</p>
-              )}
             </div>
           </div>
         </div>

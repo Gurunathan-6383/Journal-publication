@@ -74,6 +74,10 @@ exports.getOne = asyncHandler(async (req, res) => {
 
 exports.create = asyncHandler(async (req, res) => {
   await ensureJournalInfoColumns();
+  const existingCount = await query('SELECT id FROM journals LIMIT 1');
+  if (existingCount.length) {
+    throw new AppError('Single-journal mode: a journal already exists. Please edit the existing journal instead of creating another.', 400);
+  }
   const b = req.body;
   const name = String(b.name || '').trim();
   if (!name) throw new AppError('Journal name is required.', 400);

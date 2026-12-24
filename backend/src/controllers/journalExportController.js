@@ -388,3 +388,128 @@ exports.exportJournalDocx = asyncHandler(async (req, res) => {
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
   res.send(buffer);
 });
+
+exports.exportArticlePdf = asyncHandler(async (req, res) => {
+  const idOrSlug = req.params.id;
+  const isNumeric = /^\d+$/.test(String(idOrSlug));
+  const articles = await query(
+    `SELECT a.*, j.name AS journal_name, j.short_name AS journal_short_name, j.issn_print, j.issn_online,
+            v.volume_number, v.year AS volume_year, i.issue_number, i.title AS issue_title
+     FROM articles a
+     JOIN journals j ON j.id = a.journal_id
+     LEFT JOIN volumes v ON v.id = a.volume_id
+     LEFT JOIN issues i ON i.id = a.issue_id
+     WHERE ${isNumeric ? 'a.id = ?' : 'a.slug = ?'} AND a.status = 'published'
+     LIMIT 1`,
+    [idOrSlug]
+  );
+
+  if (!articles.length) {
+    throw new AppError('Article not found.', 404);
+  }
+
+  const article = articles[0];
+  const settingRows = await query(
+    "SELECT setting_value FROM website_settings WHERE setting_key = 'allow_export' LIMIT 1"
+  );
+  const globalAllowExport = settingRows.length > 0 && (settingRows[0].setting_value === 'true' || settingRows[0].setting_value === '1');
+  if (!globalAllowExport) {
+    throw new AppError('Export is disabled.', 403);
+  }
+
+  const authors = await query(
+    'SELECT * FROM article_authors WHERE article_id = ? ORDER BY sort_order ASC, id ASC',
+    [article.id]
+  );
+
+  const stripHtml = (val) =>
+    String(val || '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .trim();
+
+  const filename = `${sanitizeFilename(article.slug || article.title || `article_${article.id}`)}.pdf`;
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+
+  const doc = new PDFDocument({ margin: 50, size: 'A4' });
+  doc.pipe(res);
+
+  // Journal Header
+  doc
+    .fontSize(10)
+    .fillColor(BRAND_ORANGE)
+    .text(article.journal_name || 'S3 Publications', { align: 'left' });
+  const issnParts = [
+    article.issn_print ? `ISSN (Print): ${article.issn_print}` : null,
+    article.issn_online ? `ISSN (Online): ${article.issn_online}` : null,
+  ].filter(Boolean);
+  if (issnParts.length) {
+    doc.fontSize(8.5).fillColor(BRAND_MUTED).text(issnParts.join('  |  '));
+  }
+  doc.moveDown(0.5);
+  doc.moveTo(50, doc.y).lineTo(545, doc.y).strokeColor('#E5E7EB').stroke();
+  doc.moveDown(0.8);
+
+  // Article Type & Title
+  if (article.article_type) {
+    doc.fontSize(9.5).fillColor(BRAND_ORANGE).text(article.article_type.toUpperCase());
+    doc.moveDown(0.25);
+  }
+  doc.fontSize(16).fillColor(BRAND_DARK).text(article.title || 'Untitled Article');
+  doc.moveDown(0.6);
+
+  // Authors
+  if (authors.length) {
+    const authorNames = authors
+      .map((a) => `${a.name}${a.is_corresponding ? '*' : ''}`)
+      .join(', ');
+    doc.fontSize(10.5).fillColor(BRAND_DARK).text(authorNames);
+    const affiliations = authors
+      .filter((a) => a.affiliation || (a.is_corresponding && a.email))
+      .map((a) => {
+        const parts = [a.name, a.affiliation, a.is_corresponding && a.email ? `Email: ${a.email}` : null].filter(Boolean);
+        return parts.join(' — ');
+      });
+    if (affiliations.length) {
+      doc.moveDown(0.2);
+      doc.fontSize(8.5).fillColor(BRAND_MUTED).text(affiliations.join('\n'));
+    }
+    doc.moveDown(0.6);
+  }
+
+  // Publication Details
+  const pubMeta = [
+    article.volume_number ? `Volume ${article.volume_number}${article.volume_year ? ` (${article.volume_year})` : ''}` : null,
+    article.issue_number ? `Issue ${article.issue_number}` : null,
+    article.pages ? `Pages: ${article.pages}` : null,
+    article.published_date ? `Published: ${String(article.published_date).slice(0, 10)}` : null,
+    article.doi ? `DOI: ${article.doi}` : null,
+  ].filter(Boolean);
+  if (pubMeta.length) {
+    doc.fontSize(9).fillColor(BRAND_MUTED).text(pubMeta.join('  |  '));
+    doc.moveDown(0.8);
+  }
+
+  // Abstract / Content
+  if (article.abstract) {
+    doc.fontSize(11).fillColor(BRAND_ORANGE).text('Abstract');
+    doc.moveDown(0.25);
+    doc.fontSize(10).fillColor(BRAND_DARK).text(stripHtml(article.abstract), { align: 'justify', lineGap: 2 });
+    doc.moveDown(0.7);
+  }
+
+  // Keywords
+  if (article.keywords) {
+    doc.fontSize(10).fillColor(BRAND_ORANGE).text('Keywords: ', { continued: true });
+    doc.fillColor(BRAND_DARK).text(article.keywords);
+    doc.moveDown(0.6);
+  }
+
+  doc.end();
+});
