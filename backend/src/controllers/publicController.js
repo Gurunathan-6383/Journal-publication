@@ -283,12 +283,14 @@ exports.createSubmission = asyncHandler(async (req, res) => {
 
 exports.trackSubmission = asyncHandler(async (req, res) => {
   const { reference_id, email } = req.query;
-  if (!reference_id || !email) throw new AppError('Reference ID and email are required.', 400);
+  const refId = String(reference_id || '').trim();
+  const emailAddr = String(email || '').trim().toLowerCase();
+  if (!refId || !emailAddr) throw new AppError('Reference ID and email are required.', 400);
   const rows = await query(
     `SELECT s.reference_id, s.manuscript_title, s.article_type, s.author_name, s.status, s.submitted_at, s.updated_at, j.name AS journal_name
      FROM article_submissions s LEFT JOIN journals j ON j.id = s.journal_id
-     WHERE s.reference_id = ? AND s.author_email = ? LIMIT 1`,
-    [reference_id.trim(), email.trim().toLowerCase()]
+     WHERE s.reference_id = ? AND LOWER(TRIM(s.author_email)) = ? LIMIT 1`,
+    [refId, emailAddr]
   );
   if (!rows.length) throw new AppError('No submission found for the provided details.', 404);
   res.json({ success: true, submission: rows[0] });

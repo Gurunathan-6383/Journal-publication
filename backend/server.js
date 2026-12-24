@@ -9,6 +9,7 @@ const { ping, formatDbError } = require('./src/config/db');
 const { ensureNotificationColumns } = require('./src/migrations/notificationsMigration');
 const { ensureArticleSubmissionLink } = require('./src/utils/articlePublish');
 const { ensureJournalInfoColumns } = require('./src/utils/ensureJournalSchema');
+const { ensureTrackSubmissionMenu } = require('./src/utils/ensureTrackSubmissionMenu');
 
 const PORT = process.env.PORT || 5000;
 
@@ -41,6 +42,11 @@ async function start() {
       await ensureJournalInfoColumns();
     } catch (err) {
       console.error('Journal info column auto-migration failed (non-fatal):', err.message);
+    }
+    try {
+      await ensureTrackSubmissionMenu();
+    } catch (err) {
+      console.error('Track Submission menu auto-migration failed (non-fatal):', err.message);
     }
   }
 

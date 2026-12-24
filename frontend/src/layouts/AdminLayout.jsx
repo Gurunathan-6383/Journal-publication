@@ -21,11 +21,6 @@ const nav = [
   { to: '/admin/policies', label: 'Publisher Policies', icon: Shield },
   { to: '/admin/editor-applications', label: 'Editor Applications', icon: UserCheck },
   { to: '/admin/contact', label: 'Contact Enquiries', icon: Mail },
-  { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
-  { to: '/admin/news-ticker', label: 'News Ticker', icon: Newspaper },
-  { to: '/admin/media', label: 'Media Library', icon: Image },
-  { to: '/admin/seo', label: 'SEO Settings', icon: Search },
-  { to: '/admin/site-content', label: 'Site Content (Static)', icon: FolderOpen },
   { to: '/admin/settings', label: 'Site Settings', icon: Settings },
   { to: '/admin/users', label: 'Admin Users', icon: UserCog },
 ];
