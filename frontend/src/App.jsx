@@ -1,4 +1,9 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+
+function RedirectWithSearch({ to }) {
+  const location = useLocation();
+  return <Navigate to={`${to}${location.search || ''}`} replace />;
+}
 import PublicLayout from './layouts/PublicLayout';
 import AdminLayout from './layouts/AdminLayout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -46,7 +51,7 @@ export default function App() {
         <Route path="/journals/:slug/page/:pageSlug" element={<JournalPageView />} />
         <Route path="/journals/:slug/article/:articleSlug" element={<ArticlePage />} />
         <Route path="/article-submission" element={<SubmitArticlePage />} />
-        <Route path="/submit-article" element={<Navigate to="/article-submission" replace />} />
+        <Route path="/submit-article" element={<RedirectWithSearch to="/article-submission" />} />
         <Route path="/policies" element={<PoliciesPage />} />
         <Route path="/policies/:slug" element={<PolicyDetailPage />} />
         <Route path="/join-us" element={<JoinEditorPage />} />

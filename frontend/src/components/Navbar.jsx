@@ -4,7 +4,7 @@ import { Menu, X } from 'lucide-react';
 
 const fallbackNav = [
   { label: 'HOME', path: '/' },
-  { label: 'ARTICLE SUBMISSION', path: '/submit-article' },
+  { label: 'ARTICLE SUBMISSION', path: '/article-submission' },
   { label: 'POLICIES', path: '/policies' },
   { label: 'JOIN US', path: '/join-as-editor' },
 ];

@@ -20,11 +20,19 @@ export default function JournalSidebar({ journal, menu = [] }) {
     .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
 
   const resolveHref = (item) => {
-    if (item.menu_type === 'link' && item.link_url) return item.link_url;
-    // Built-in special routing
-    if (item.slug === 'submit-article') return `/submit-article?journal=${journal.id}`;
-    if (item.slug === 'join-as-editor') return '/join-as-editor';
+    // Built-in special routing first (avoids hardcoded localhost/broken absolute URLs on live)
+    if (item.slug === 'submit-article' || item.slug === 'article-submission') return `/article-submission?journal=${journal.id}`;
+    if (item.slug === 'join-as-editor') return '/join-us';
     if (item.slug === 'journal-home') return base;
+    if (item.menu_type === 'link' && item.link_url) {
+      const url = item.link_url.trim();
+      // Normalize hardcoded localhost/absolute links for known internal routes
+      const submitMatch = url.match(/^(?:https?:\/\/[^/]+)?\/(submit-article|article-submission)(\?.*)?$/i);
+      if (submitMatch) return `/article-submission${submitMatch[2] || `?journal=${journal.id}`}`;
+      const joinMatch = url.match(/^(?:https?:\/\/[^/]+)?\/join-(as-editor|us)\/?(\?.*)?$/i);
+      if (joinMatch) return `/join-us${joinMatch[2] || ''}`;
+      return url;
+    }
     return `${base}/page/${item.slug}`;
   };
 
