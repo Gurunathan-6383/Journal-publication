@@ -48,7 +48,7 @@ export default function JournalsPage() {
   return (
     <div>
       <Seo title="Journals" description="Browse peer-reviewed academic journals published by S3 Publications." />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
+      <section className="bg-brand-50/60 border-b border-brand-100 py-8 md:py-10">
         <div className="container-page">
           <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">S3 Publications</p>
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900">Our Journals</h1>
@@ -76,11 +76,11 @@ export default function JournalsPage() {
               {journals.map((j) => {
                 const infoItems = journalInfoItems(j);
                 return (
-                  <div key={j.id} className="bg-white rounded-2xl border border-orange-100 shadow-soft hover:shadow-lg transition-shadow flex flex-col overflow-hidden">
+                  <div key={j.id} className="bg-white rounded-2xl border border-brand-100 shadow-soft hover:shadow-lg transition-shadow flex flex-col overflow-hidden">
                     <div className="h-1.5 w-full bg-gradient-to-r from-brand-400 to-brand-600" />
                     <div className="p-6 flex flex-col flex-1">
                       <div className="flex items-start gap-3">
-                        <div className="h-11 w-11 rounded-xl bg-orange-50 border border-orange-100 text-brand-600 flex items-center justify-center shrink-0">
+                        <div className="h-11 w-11 rounded-xl bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center shrink-0">
                           <BookOpen size={22} />
                         </div>
                         <h2 className="text-lg md:text-xl font-bold text-gray-900 leading-snug">{j.name}</h2>

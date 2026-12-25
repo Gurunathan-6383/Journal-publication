@@ -12,7 +12,6 @@ import SubmitArticlePage from './pages/SubmitArticlePage';
 import PoliciesPage from './pages/PoliciesPage';
 import PolicyDetailPage from './pages/PolicyDetailPage';
 import JoinEditorPage from './pages/JoinEditorPage';
-import ContactPage from './pages/ContactPage';
 import TrackSubmissionPage from './pages/TrackSubmissionPage';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -52,7 +51,6 @@ export default function App() {
         <Route path="/policies/:slug" element={<PolicyDetailPage />} />
         <Route path="/join-us" element={<JoinEditorPage />} />
         <Route path="/join-as-editor" element={<Navigate to="/join-us" replace />} />
-        <Route path="/contact" element={<ContactPage />} />
         <Route path="/track-submission" element={<TrackSubmissionPage />} />
       </Route>
 

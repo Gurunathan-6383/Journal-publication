@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, CheckCircle2, FileText, Users, Globe, ShieldCheck, Mail, MapPin, Phone, Calendar, Download, Search } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, FileText, Users, Globe, ShieldCheck, Calendar, Download } from 'lucide-react';
 import api, { assetUrl } from '../api/client';
 import Seo from '../components/Seo';
 import Loading from '../components/ui/Loading';
@@ -41,7 +41,6 @@ export default function HomePage() {
   const process = getSection(sections, 'process');
   const joinEditor = getSection(sections, 'join_editor');
   const annSection = getSection(sections, 'announcements');
-  const contactSection = getSection(sections, 'contact');
 
   const whyItems = parseMaybe(why?.content)?.items || [
     { title: 'Rigorous Peer Review', description: 'Every submission undergoes a thorough and fair peer review process.' },
@@ -107,7 +106,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="relative">
-              <div className="bg-gradient-to-br from-orange-50 to-white border border-orange-100 rounded-2xl p-8 md:p-10 shadow-soft">
+              <div className="bg-gradient-to-br from-brand-50 to-white border border-brand-100 rounded-2xl p-8 md:p-10 shadow-soft">
                 <div className="grid grid-cols-2 gap-5">
                   {[
                     { icon: BookOpen, label: 'Quality Journals', value: `${journals.length || 'Multiple'}+` },
@@ -155,7 +154,7 @@ export default function HomePage() {
                 {about?.button_text || 'Explore Our Journals'} <ArrowRight size={18} />
               </Link>
             </div>
-            <div className="bg-orange-50 border border-orange-100 rounded-2xl p-8 md:p-10">
+            <div className="bg-brand-50 border border-brand-100 rounded-2xl p-8 md:p-10">
               <div className="space-y-5">
                 <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
                   <h3 className="font-semibold text-gray-900 text-lg">Our Mission</h3>
@@ -176,7 +175,7 @@ export default function HomePage() {
       )}
       {/* Why Publish */}
       {(!why || why.is_active) && (
-        <section className="py-20 bg-orange-50/50 border-y border-orange-100">
+        <section className="py-20 bg-brand-50/50 border-y border-brand-100">
           <div className="container-page">
             <div className="text-center max-w-3xl mx-auto mb-12">
               <h2 className="section-title">{why?.title || 'Why Publish With Us'}</h2>
@@ -222,36 +221,7 @@ export default function HomePage() {
           </div>
         </section>
       )}
-      {/* Contact CTA */}
-      {(!contactSection || contactSection.is_active) && (
-        <section className="py-20 bg-gray-50 border-t border-gray-100">
-          <div className="container-page grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-            <div>
-              <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">Contact</p>
-              <h2 className="section-title">{contactSection?.title || 'Get In Touch'}</h2>
-              <p className="section-subtitle">{parseMaybe(contactSection?.content)?.body || contactSection?.subtitle || 'Have a question about submissions, journals, or publishing? Our team is here to help.'}</p>
-              <div className="mt-8 space-y-4">
-                <div className="flex gap-4"><div className="w-11 h-11 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0"><Mail size={20} /></div><div><p className="font-semibold text-gray-900">Email</p><p className="text-gray-600">{settings.contact_email || 'info@s3publications.com'}</p></div></div>
-                <div className="flex gap-4"><div className="w-11 h-11 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0"><Phone size={20} /></div><div><p className="font-semibold text-gray-900">Phone</p><p className="text-gray-600">{settings.contact_phone || '+1 (000) 000-0000'}</p></div></div>
-                <div className="flex gap-4"><div className="w-11 h-11 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0"><MapPin size={20} /></div><div><p className="font-semibold text-gray-900">Address</p><p className="text-gray-600">{settings.contact_address || 'S3 Publications, Academic Publishing House, City, Country'}</p></div></div>
-              </div>
-            </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-8 shadow-soft">
-              <h3 className="text-xl font-bold text-gray-900">Ready to publish your research?</h3>
-              <p className="mt-2 text-gray-600 leading-7">Submit your manuscript or reach out to our team for guidance on the right journal for your work.</p>
-              <div className="mt-6 flex flex-wrap gap-4">
-                <Link to="/submit-article" className="btn-primary">Submit Article</Link>
-                <Link to="/contact" className="btn-outline">Contact Us</Link>
-              </div>
-              <div className="mt-8 pt-6 border-t border-gray-100">
-                <Link to="/track-submission" className="inline-flex items-center gap-2 text-brand-600 font-semibold hover:text-brand-700">
-                  <Search size={18} /> Track your submission status
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+
     </div>
   );
 }

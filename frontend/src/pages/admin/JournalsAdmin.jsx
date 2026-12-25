@@ -94,7 +94,7 @@ export default function JournalsAdmin() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {journals.map(j => (
           <div key={j.id} className="admin-card overflow-hidden">
-            <div className="h-44 bg-orange-50 border-b border-gray-100 flex items-center justify-center overflow-hidden">
+            <div className="h-44 bg-brand-50 border-b border-gray-100 flex items-center justify-center overflow-hidden">
               {j.cover_image ? <img src={assetUrl(j.cover_image)} alt={j.name} className="w-full h-full object-cover" /> : <div className="text-brand-500 font-bold text-lg px-6 text-center">{j.name}</div>}
             </div>
             <div className="p-5">
@@ -133,7 +133,7 @@ export default function JournalsAdmin() {
             <div className="md:col-span-2"><label className="admin-label">About / Journal Description</label><RichTextEditor value={form.description} onChange={v=>set('description', v)} /></div>
             <div className="md:col-span-2">
               <label className="admin-label">Journal Poster / Cover Image</label>
-              {coverPreview && <img src={coverPreview} alt="Journal poster preview" className="h-32 rounded border mb-2 object-contain bg-orange-50/40" />}
+              {coverPreview && <img src={coverPreview} alt="Journal poster preview" className="h-32 rounded border mb-2 object-contain bg-brand-50/40" />}
               <input key={fileKey} type="file" accept="image/*" onChange={e=>setCover(e.target.files?.[0]||null)} className="block w-full text-sm" />
               {cover && <p className="text-xs text-gray-500 mt-1">Selected: {cover.name}. Choose another file to replace it before saving.</p>}
             </div>

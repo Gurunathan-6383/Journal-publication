@@ -45,7 +45,7 @@ S3-Publications/
 ## Key Features
 
 ### Public Website
-- White + orange professional academic theme
+- White + navy blue professional academic theme
 - Dynamic navbar (managed from admin)
 - Home page with editable sections (hero, about, journals, latest articles, why publish, process, join editor, announcements, contact)
 - Journals listing page

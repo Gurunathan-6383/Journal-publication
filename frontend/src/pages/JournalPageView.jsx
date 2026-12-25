@@ -55,7 +55,7 @@ export default function JournalPageView() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {editorialBoard.map((m) => (
                 <div key={m.id} className="border border-gray-200 rounded-xl p-5 bg-white flex gap-4">
-                  <div className="w-20 h-20 rounded-lg bg-orange-50 border border-orange-100 overflow-hidden shrink-0 flex items-center justify-center">
+                  <div className="w-20 h-20 rounded-lg bg-brand-50 border border-brand-100 overflow-hidden shrink-0 flex items-center justify-center">
                     {m.photo ? <img src={assetUrl(m.photo)} alt={m.name} className="w-full h-full object-cover" /> : <span className="text-brand-500 font-bold text-xl">{m.name?.charAt(0)}</span>}
                   </div>
                   <div>
@@ -86,7 +86,7 @@ export default function JournalPageView() {
             <div className="space-y-6">
               {volumeIssues.map(v => (
                 <div key={v.id} className="border border-gray-200 rounded-xl overflow-hidden">
-                  <div className="bg-orange-50 px-5 py-4 border-b border-orange-100">
+                  <div className="bg-brand-50 px-5 py-4 border-b border-brand-100">
                     <h3 className="font-bold text-gray-900">Volume {v.volume_number}{v.year ? ` (${v.year})` : ''}</h3>
                     {v.description && <p className="text-sm text-gray-600 mt-1">{v.description}</p>}
                   </div>
@@ -151,7 +151,7 @@ export default function JournalPageView() {
   return (
     <div>
       <Seo title={`${title} - ${journal.name}`} description={`${title} for ${journal.name} by S3 Publications.`} />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-8">
+      <section className="bg-brand-50/60 border-b border-brand-100 py-8">
         <div className="container-page">
           <div className="flex items-center gap-2 text-sm text-gray-500 mb-3 flex-wrap">
             <Link to="/" className="hover:text-brand-600">Home</Link>

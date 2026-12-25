@@ -33,9 +33,8 @@ export default function JoinEditorPage() {
   return (
     <div>
       <Seo title="Join as Editor" description="Apply to join the editorial board of S3 Publications journals." />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
+      <section className="bg-brand-50/60 border-b border-brand-100 py-8 md:py-10">
         <div className="container-page">
-          <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">Editorial Community</p>
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900">Join as Editor</h1>
           <p className="mt-4 text-lg text-gray-600 max-w-3xl">Contribute to scholarly publishing by joining our editorial board. We welcome experienced researchers and academics.</p>
         </div>
@@ -67,7 +66,7 @@ export default function JoinEditorPage() {
               <button type="submit" disabled={loading} className="btn-primary">{loading ? 'Submitting...' : 'Submit Application'}</button>
             </form>
           </div>
-          <aside className="bg-orange-50 border border-orange-100 rounded-xl p-6 h-fit">
+          <aside className="bg-brand-50 border border-brand-100 rounded-xl p-6 h-fit">
             <h3 className="font-bold text-gray-900 text-lg">Why Join Us?</h3>
             <ul className="mt-4 space-y-3 text-sm text-gray-700">
               {['Contribute to quality scholarly publishing.', 'Collaborate with an international research community.', 'Gain editorial and peer review experience.', 'Support ethical and transparent research dissemination.'].map((t,i)=>(<li key={i} className="flex gap-2"><span className="text-brand-500 font-bold">•</span><span>{t}</span></li>))}

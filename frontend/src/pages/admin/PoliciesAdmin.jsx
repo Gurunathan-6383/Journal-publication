@@ -268,7 +268,7 @@ export default function PoliciesAdmin() {
                         <button onClick={()=>moveSection(idx,1)} className="px-2 py-1.5 text-xs rounded border border-gray-300 hover:border-brand-300" title="Move down"><ArrowDown size={14} /></button>
                         <button onClick={()=>openEditSection(s)} className="px-3 py-1.5 text-xs font-semibold rounded border border-gray-300 hover:border-brand-300">Edit</button>
                         <button onClick={()=>setPreviewSection(s)} className="px-3 py-1.5 text-xs font-semibold rounded border border-gray-300 hover:border-brand-300">Preview</button>
-                        <button onClick={()=>togglePublishSection(s)} className="px-3 py-1.5 text-xs font-semibold rounded border border-orange-200 text-brand-700 hover:bg-orange-50">{String(s.status)==='published' || Number(s.is_published)===1 ? 'Unpublish' : 'Publish'}</button>
+                        <button onClick={()=>togglePublishSection(s)} className="px-3 py-1.5 text-xs font-semibold rounded border border-brand-200 text-brand-700 hover:bg-brand-50">{String(s.status)==='published' || Number(s.is_published)===1 ? 'Unpublish' : 'Publish'}</button>
                         <button onClick={()=>deleteSection(s.id)} className="px-3 py-1.5 text-xs font-semibold rounded border border-red-200 text-red-600 hover:bg-red-50">Delete</button>
                       </div>
                     </td>
@@ -379,7 +379,7 @@ export default function PoliciesAdmin() {
               <thead><tr><th className="th">Date</th><th className="th">Name</th><th className="th">Email</th><th className="th">Subject</th><th className="th">Status</th><th className="th">Actions</th></tr></thead>
               <tbody>
                 {enquiryLoading ? <tr><td className="td text-gray-500" colSpan={6}>Loading enquiries...</td></tr> : enquiries.map((enq) => (
-                  <tr key={enq.id} className={!Number(enq.is_read) ? 'bg-orange-50/30' : ''}>
+                  <tr key={enq.id} className={!Number(enq.is_read) ? 'bg-brand-50/30' : ''}>
                     <td className="td text-xs text-gray-500 whitespace-nowrap">{fmtDate(enq.created_at)}</td>
                     <td className="td font-medium text-gray-900">{enq.name}</td>
                     <td className="td">{enq.email}</td>

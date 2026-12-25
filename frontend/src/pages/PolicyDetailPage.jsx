@@ -20,11 +20,11 @@ export default function PolicyDetailPage() {
   return (
     <div>
       <Seo title={policy.title} description={policy.short_description || ''} />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-10">
+      <section className="bg-brand-50/60 border-b border-brand-100 py-10">
         <div className="container-page">
           <div className="flex items-center gap-2 text-sm text-gray-500 mb-3">
             <Link to="/" className="hover:text-brand-600">Home</Link><ChevronRight size={14} />
-            <Link to="/policies" className="hover:text-brand-600">Publisher Policies</Link><ChevronRight size={14} />
+            <Link to="/policies" className="hover:text-brand-600">Policies</Link><ChevronRight size={14} />
             <span className="text-gray-700 font-medium">{policy.title}</span>
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900">{policy.title}</h1>

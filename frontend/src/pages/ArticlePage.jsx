@@ -39,7 +39,7 @@ export default function ArticlePage() {
   return (
     <div>
       <Seo title={article.title} description={(article.abstract || '').replace(/<[^>]+>/g, '').slice(0, 160)} />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-10">
+      <section className="bg-brand-50/60 border-b border-brand-100 py-10">
         <div className="container-page">
           <Link to={`/journals/${article.journal_slug || slug}`} className="inline-flex items-center gap-2 text-sm text-brand-600 font-medium hover:text-brand-700 mb-4">
             <ArrowLeft size={16} /> Back to {article.journal_name || 'Journal'}

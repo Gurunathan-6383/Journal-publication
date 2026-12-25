@@ -55,7 +55,7 @@ async function seed() {
     logo_text: 'S3 Publications',
     logo_path: '',
     favicon_path: '',
-    primary_color: '#F97316',
+    primary_color: '#0B1F3A',
     contact_email: 'info@s3publications.com',
     contact_phone: '+1 (000) 000-0000',
     contact_address: 'S3 Publications, Academic Publishing House, City, Country',

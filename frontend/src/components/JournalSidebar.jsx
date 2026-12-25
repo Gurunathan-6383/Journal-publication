@@ -71,7 +71,7 @@ export default function JournalSidebar({ journal, menu = [] }) {
     <aside className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden sticky top-24">
       <div className="bg-brand-500 text-white px-5 py-4">
         <h3 className="font-bold text-lg">Journal Menu</h3>
-        <p className="text-orange-100 text-sm mt-0.5 line-clamp-1">{journal.name}</p>
+        <p className="text-brand-100 text-sm mt-0.5 line-clamp-1">{journal.name}</p>
       </div>
       <nav className="p-2">
         {items.length === 0 ? (
@@ -83,7 +83,7 @@ export default function JournalSidebar({ journal, menu = [] }) {
                 const isOpen = Boolean(openGroups[entry.key]);
                 const groupActive = entry.children.some((c) => isActive(c));
                 const btnCls = `w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                  groupActive ? 'bg-brand-50 text-brand-700' : 'text-gray-700 hover:bg-orange-50 hover:text-brand-600'
+                  groupActive ? 'bg-brand-50 text-brand-700' : 'text-gray-700 hover:bg-brand-50 hover:text-brand-600'
                 }`;
                 return (
                   <li key={entry.key}>
@@ -96,13 +96,13 @@ export default function JournalSidebar({ journal, menu = [] }) {
                       )}
                     </button>
                     {isOpen && (
-                      <ul className="mt-0.5 ml-3 pl-2 border-l border-orange-200 space-y-0.5">
+                      <ul className="mt-0.5 ml-3 pl-2 border-l border-brand-200 space-y-0.5">
                         {entry.children.map((child) => {
                           const href = resolveHref(child);
                           const active = isActive(child);
                           const external = child.menu_type === 'link' && child.link_url;
                           const cls = `flex items-center justify-between gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                            active ? 'bg-brand-50 text-brand-700' : 'text-gray-700 hover:bg-orange-50 hover:text-brand-600'
+                            active ? 'bg-brand-50 text-brand-700' : 'text-gray-700 hover:bg-brand-50 hover:text-brand-600'
                           }`;
                           return (
                             <li key={child.id}>
@@ -130,7 +130,7 @@ export default function JournalSidebar({ journal, menu = [] }) {
               const href = resolveHref(item);
               const active = isActive(item);
               const external = item.menu_type === 'link' && item.link_url;
-              const cls = `flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${active ? 'bg-brand-50 text-brand-700' : 'text-gray-700 hover:bg-orange-50 hover:text-brand-600'}`;
+              const cls = `flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${active ? 'bg-brand-50 text-brand-700' : 'text-gray-700 hover:bg-brand-50 hover:text-brand-600'}`;
               return (
                 <li key={item.id}>
                   {external ? (

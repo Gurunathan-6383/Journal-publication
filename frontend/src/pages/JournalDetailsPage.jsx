@@ -79,7 +79,7 @@ export default function JournalDetailsPage() {
       <Seo title={journal.name} description={journal.short_description || journal.description?.replace(/<[^>]+>/g, '').slice(0, 160)} />
 
       {/* Header / Banner */}
-      <section className="bg-orange-50/60 border-b border-orange-100 py-8">
+      <section className="bg-brand-50/60 border-b border-brand-100 py-8">
         <div className="container-page">
           {paramSlug && (
             <div className="flex items-center gap-2 text-sm text-gray-500 mb-4 flex-wrap">
@@ -89,8 +89,8 @@ export default function JournalDetailsPage() {
             </div>
           )}
           <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-8 items-start">
-            <div className="bg-white border border-orange-200 rounded-xl p-3 shadow-sm">
-              <div className="aspect-[3/4] bg-orange-50 rounded-lg overflow-hidden flex items-center justify-center">
+            <div className="bg-white border border-brand-200 rounded-xl p-3 shadow-sm">
+              <div className="aspect-[3/4] bg-brand-50 rounded-lg overflow-hidden flex items-center justify-center">
                 {journal.cover_image ? (
                   <img src={assetUrl(journal.cover_image)} alt={journal.name} className="w-full h-full object-contain" />
                 ) : (
@@ -110,7 +110,6 @@ export default function JournalDetailsPage() {
               </button>
             </div>
             <div>
-              <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-2">{journal.subject_area || 'Academic Journal'}</p>
               <h1 className="text-3xl md:text-4xl font-bold text-gray-900">{journal.name}</h1>
               <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-600">
                 {journal.issn_print && <p><span className="font-medium text-gray-800">ISSN (Print):</span> {journal.issn_print}</p>}

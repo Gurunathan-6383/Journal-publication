@@ -102,7 +102,7 @@ function DetailsTab({ journal, onSaved }) {
             <img
               src={coverPreview || assetUrl(form.cover_image)}
               alt="Journal poster preview"
-              className="h-32 rounded border mb-2 object-contain bg-orange-50/40"
+              className="h-32 rounded border mb-2 object-contain bg-brand-50/40"
             />
           )}
           <input key={fileKey} type="file" accept="image/*" onChange={e=>setCover(e.target.files?.[0]||null)} className="block w-full text-sm" />
@@ -383,7 +383,7 @@ function VolumesTab({ journalId }) {
         <div className="admin-card p-8 text-center text-gray-500">No volumes yet. Create a volume first, then add issues.</div>
       ) : volumes.map(v => (
         <div key={v.id} className="admin-card overflow-hidden">
-          <div className="px-5 py-4 bg-orange-50 border-b border-orange-100 flex items-center justify-between gap-4 flex-wrap">
+          <div className="px-5 py-4 bg-brand-50 border-b border-brand-100 flex items-center justify-between gap-4 flex-wrap">
             <div>
               <h3 className="font-semibold text-gray-900">Volume {v.volume_number} {v.year ? `(${v.year})` : ''} {v.title ? `- ${v.title}` : ''}</h3>
               <p className="text-xs text-gray-500 mt-0.5">{v.is_published ? 'Published' : 'Hidden'}</p>

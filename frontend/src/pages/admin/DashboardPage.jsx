@@ -39,7 +39,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
         <StatCard icon={BookOpen} label="Total Journals" value={s.journals} to="/admin/journals" />
         <StatCard icon={FileText} label="Published Articles" value={s.articles} to="/admin/articles" />
-        <StatCard icon={Inbox} label="Submissions" value={s.submissions} to="/admin/submissions" accent="bg-orange-50 text-orange-600" />
+        <StatCard icon={Inbox} label="Submissions" value={s.submissions} to="/admin/submissions" accent="bg-brand-50 text-brand-600" />
         <StatCard icon={Inbox} label="Pending Reviews" value={s.pendingSubmissions} to="/admin/submissions" accent="bg-amber-50 text-amber-600" />
         <StatCard icon={UserCheck} label="Editor Applications" value={s.editorApplications} to="/admin/editor-applications" />
         <StatCard icon={Mail} label="Contact Enquiries" value={s.enquiries} to="/admin/contact" />
@@ -63,7 +63,7 @@ export default function DashboardPage() {
                   <tr key={r.id}>
                     <td className="td font-medium text-gray-900 whitespace-nowrap">{r.reference_id}</td>
                     <td className="td"><div className="line-clamp-2">{r.manuscript_title}</div><div className="text-xs text-gray-500 mt-0.5">{r.author_name}</div></td>
-                    <td className="td"><span className="px-2.5 py-1 rounded-full bg-orange-50 text-brand-700 text-xs font-semibold border border-orange-100">{r.status}</span></td>
+                    <td className="td"><span className="px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold border border-brand-100">{r.status}</span></td>
                   </tr>
                 ))}
               </tbody>

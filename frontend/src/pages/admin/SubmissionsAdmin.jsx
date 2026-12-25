@@ -47,7 +47,7 @@ export default function SubmissionsAdmin() {
                 <td className="td font-medium text-gray-900 whitespace-nowrap">{s.reference_id}</td>
                 <td className="td"><div className="font-medium text-gray-900 line-clamp-2">{s.manuscript_title}</div><div className="text-xs text-gray-500">{s.author_name} · {s.author_email}</div></td>
                 <td className="td">{s.journal_name || '-'}</td>
-                <td className="td"><span className="px-2.5 py-1 rounded-full bg-orange-50 text-brand-700 text-xs font-semibold border border-orange-100">{s.status}</span></td>
+                <td className="td"><span className="px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold border border-brand-100">{s.status}</span></td>
                 <td className="td whitespace-nowrap">{s.submitted_at ? new Date(s.submitted_at).toLocaleDateString() : '-'}</td>
                 <td className="td">
                   <div className="flex gap-2">

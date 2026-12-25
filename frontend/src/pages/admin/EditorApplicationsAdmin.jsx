@@ -32,7 +32,7 @@ export default function EditorApplicationsAdmin() {
                 <td className="td font-medium text-gray-900">{a.full_name}</td>
                 <td className="td">{a.email}</td>
                 <td className="td">{a.institution || '-'}</td>
-                <td className="td"><span className="px-2.5 py-1 rounded-full bg-orange-50 text-brand-700 text-xs font-semibold border border-orange-100">{a.status}</span></td>
+                <td className="td"><span className="px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold border border-brand-100">{a.status}</span></td>
                 <td className="td"><div className="flex gap-2"><button onClick={()=>open(a)} className="px-3 py-1.5 text-xs font-semibold rounded border border-gray-300">View</button><button onClick={()=>del(a.id)} className="px-3 py-1.5 text-xs font-semibold rounded border border-red-200 text-red-600">Delete</button></div></td>
               </tr>
             ))}

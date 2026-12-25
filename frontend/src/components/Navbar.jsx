@@ -7,7 +7,6 @@ const fallbackNav = [
   { label: 'ARTICLE SUBMISSION', path: '/submit-article' },
   { label: 'POLICIES', path: '/policies' },
   { label: 'JOIN US', path: '/join-as-editor' },
-  { label: 'CONTACT US', path: '/contact' },
 ];
 
 export default function Navbar({ settings }) {
@@ -43,7 +42,7 @@ export default function Navbar({ settings }) {
                 to={item.path}
                 className={({ isActive }) =>
                   `whitespace-nowrap shrink-0 px-2 py-1.5 text-xs xl:text-sm font-semibold uppercase tracking-wide rounded-md transition-colors ${
-                    isActive ? 'text-brand-600 bg-brand-50' : 'text-gray-700 hover:text-brand-600 hover:bg-orange-50'
+                    isActive ? 'text-brand-600 bg-brand-50' : 'text-gray-700 hover:text-brand-600 hover:bg-brand-50'
                   }`
                 }
               >
@@ -70,7 +69,7 @@ export default function Navbar({ settings }) {
                   to={item.path}
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `px-3 py-2.5 text-sm font-semibold uppercase tracking-wide rounded-md ${isActive ? 'text-brand-600 bg-brand-50' : 'text-gray-700 hover:bg-orange-50 hover:text-brand-600'}`
+                    `px-3 py-2.5 text-sm font-semibold uppercase tracking-wide rounded-md ${isActive ? 'text-brand-600 bg-brand-50' : 'text-gray-700 hover:bg-brand-50 hover:text-brand-600'}`
                   }
                 >
                   {item.label}

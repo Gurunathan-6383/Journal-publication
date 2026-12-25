@@ -51,9 +51,9 @@ export default function SubmitArticlePage() {
   return (
     <div>
       <Seo title="Article Submission" description="Submit your manuscript to IJCTM (International Journal of Computational Techniques and Methods)." />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
+      <section className="bg-brand-50/60 border-b border-brand-100 py-8 md:py-10">
         <div className="container-page">
-          <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">Author Portal</p>
+          
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900">Submit Your Article</h1>
           <p className="mt-4 text-lg text-gray-600 max-w-3xl">Submit your manuscript for consideration. Complete the form below and our editorial team will review your submission.</p>
         </div>
@@ -146,7 +146,7 @@ export default function SubmitArticlePage() {
           </div>
 
           <aside className="space-y-6">
-            <div className="bg-orange-50 border border-orange-100 rounded-xl p-6">
+            <div className="bg-brand-50 border border-brand-100 rounded-xl p-6">
               <h3 className="font-bold text-gray-900 text-lg">Submission Guidelines</h3>
               <ul className="mt-4 space-y-3 text-sm text-gray-700">
                 {['Ensure your manuscript is original and unpublished.', 'Prepare your file in PDF or Word format.', 'Include a clear abstract and keywords.', 'Provide accurate author and affiliation details.', 'Check the journal\'s author guidelines before submitting.'].map((t, i) => (
@@ -156,8 +156,7 @@ export default function SubmitArticlePage() {
             </div>
             <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
               <h3 className="font-bold text-gray-900">Need Help?</h3>
-              <p className="text-sm text-gray-600 mt-2 leading-6">If you have questions about the submission process, please contact our editorial office.</p>
-              <a href="/contact" className="text-brand-600 font-semibold text-sm mt-3 inline-block hover:text-brand-700">Contact Support →</a>
+              <p className="text-sm text-gray-600 mt-2 leading-6">If you have questions about the submission process, please review the journal guidelines before submitting.</p>
             </div>
           </aside>
         </div>

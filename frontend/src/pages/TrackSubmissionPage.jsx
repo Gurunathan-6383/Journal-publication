@@ -30,7 +30,7 @@ export default function TrackSubmissionPage() {
   return (
     <div>
       <Seo title="Track Submission" description="Track your manuscript submission status with your reference ID and email." />
-      <section className="bg-orange-50/60 border-b border-orange-100 py-8 md:py-10">
+      <section className="bg-brand-50/60 border-b border-brand-100 py-8 md:py-10">
         <div className="container-page">
           <h1 className="text-4xl font-bold text-gray-900">Track Submission</h1>
           <p className="mt-3 text-gray-600">Enter your reference ID and email to check your manuscript status.</p>

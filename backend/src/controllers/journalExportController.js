@@ -19,8 +19,9 @@ const { query } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
 
-const BRAND_ORANGE = '#EA580C';
-const BRAND_DARK = '#111827';
+const BRAND_PRIMARY = '#0B1F3A';
+const BRAND_ACCENT = '#24558A';
+const BRAND_DARK = '#1B2638';
 const BRAND_MUTED = '#4B5563';
 
 function sanitizeFilename(name) {
@@ -183,7 +184,7 @@ exports.exportJournalPdf = asyncHandler(async (req, res) => {
   doc.pipe(res);
 
   // Header Banner
-  doc.rect(0, 0, doc.page.width, 72).fill(BRAND_ORANGE);
+  doc.rect(0, 0, doc.page.width, 72).fill(BRAND_PRIMARY);
   doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(11).text('S3 PUBLICATIONS', 50, 20);
   doc.font('Helvetica').fontSize(9).text('Academic Journal Information & Guidelines', 50, 36);
 
@@ -203,7 +204,7 @@ exports.exportJournalPdf = asyncHandler(async (req, res) => {
   const textWidth = doc.page.width - textX - 50;
 
   if (journal.subject_area) {
-    doc.fillColor(BRAND_ORANGE).font('Helvetica-Bold').fontSize(9.5)
+    doc.fillColor(BRAND_PRIMARY).font('Helvetica-Bold').fontSize(9.5)
       .text(journal.subject_area.toUpperCase(), textX, startY, { width: textWidth });
   }
   doc.fillColor(BRAND_DARK).font('Helvetica-Bold').fontSize(18)
@@ -228,14 +229,14 @@ exports.exportJournalPdf = asyncHandler(async (req, res) => {
   doc.x = 50;
 
   // Divider
-  doc.moveTo(50, doc.y).lineTo(doc.page.width - 50, doc.y).strokeColor('#FED7AA').lineWidth(1).stroke();
+  doc.moveTo(50, doc.y).lineTo(doc.page.width - 50, doc.y).strokeColor('#B9D2E8').lineWidth(1).stroke();
   doc.moveDown(1);
 
   // Sections
   for (let idx = 0; idx < sections.length; idx++) {
     const sec = sections[idx];
     if (doc.y > doc.page.height - doc.page.margins.bottom - 50) doc.addPage();
-    doc.fillColor(BRAND_ORANGE).font('Helvetica-Bold').fontSize(13).text(sec.title, 50, doc.y);
+    doc.fillColor(BRAND_PRIMARY).font('Helvetica-Bold').fontSize(13).text(sec.title, 50, doc.y);
     doc.moveDown(0.35);
     doc.fillColor(BRAND_DARK).font('Helvetica').fontSize(10.5)
       .text(sec.text, 50, doc.y, { width: doc.page.width - 100, lineGap: 3, align: 'left' });
@@ -270,7 +271,7 @@ exports.exportJournalDocx = asyncHandler(async (req, res) => {
   const children = [
     new Paragraph({
       children: [
-        new TextRun({ text: 'S3 PUBLICATIONS', bold: true, color: 'EA580C', size: 22 }),
+        new TextRun({ text: 'S3 PUBLICATIONS', bold: true, color: '163A63', size: 22 }),
       ],
       spacing: { after: 80 },
     }),
@@ -284,7 +285,7 @@ exports.exportJournalDocx = asyncHandler(async (req, res) => {
   if (journal.subject_area) {
     children.push(
       new Paragraph({
-        children: [new TextRun({ text: journal.subject_area, bold: true, color: 'EA580C', size: 22 })],
+        children: [new TextRun({ text: journal.subject_area, bold: true, color: '163A63', size: 22 })],
         spacing: { after: 200 },
       })
     );
@@ -443,7 +444,7 @@ exports.exportArticlePdf = asyncHandler(async (req, res) => {
   // Journal Header
   doc
     .fontSize(10)
-    .fillColor(BRAND_ORANGE)
+    .fillColor(BRAND_PRIMARY)
     .text(article.journal_name || 'S3 Publications', { align: 'left' });
   const issnParts = [
     article.issn_print ? `ISSN (Print): ${article.issn_print}` : null,
@@ -458,7 +459,7 @@ exports.exportArticlePdf = asyncHandler(async (req, res) => {
 
   // Article Type & Title
   if (article.article_type) {
-    doc.fontSize(9.5).fillColor(BRAND_ORANGE).text(article.article_type.toUpperCase());
+    doc.fontSize(9.5).fillColor(BRAND_PRIMARY).text(article.article_type.toUpperCase());
     doc.moveDown(0.25);
   }
   doc.fontSize(16).fillColor(BRAND_DARK).text(article.title || 'Untitled Article');
@@ -498,7 +499,7 @@ exports.exportArticlePdf = asyncHandler(async (req, res) => {
 
   // Abstract / Content
   if (article.abstract) {
-    doc.fontSize(11).fillColor(BRAND_ORANGE).text('Abstract');
+    doc.fontSize(11).fillColor(BRAND_PRIMARY).text('Abstract');
     doc.moveDown(0.25);
     doc.fontSize(10).fillColor(BRAND_DARK).text(stripHtml(article.abstract), { align: 'justify', lineGap: 2 });
     doc.moveDown(0.7);
@@ -506,7 +507,7 @@ exports.exportArticlePdf = asyncHandler(async (req, res) => {
 
   // Keywords
   if (article.keywords) {
-    doc.fontSize(10).fillColor(BRAND_ORANGE).text('Keywords: ', { continued: true });
+    doc.fontSize(10).fillColor(BRAND_PRIMARY).text('Keywords: ', { continued: true });
     doc.fillColor(BRAND_DARK).text(article.keywords);
     doc.moveDown(0.6);
   }
