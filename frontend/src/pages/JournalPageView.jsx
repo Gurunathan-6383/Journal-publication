@@ -49,9 +49,6 @@ export default function JournalPageView() {
       return (
         <div>
           {content && <div className="prose-content mb-8" dangerouslySetInnerHTML={{ __html: content }} />}
-          {(!editorialBoard || editorialBoard.length === 0) ? (
-            <div className="border border-dashed border-gray-300 rounded-xl p-8 text-center text-gray-500 bg-gray-50">Editorial board members will be listed here.</div>
-          ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {editorialBoard.map((m) => (
                 <div key={m.id} className="border border-gray-200 rounded-xl p-5 bg-white flex gap-4">
@@ -70,7 +67,6 @@ export default function JournalPageView() {
                 </div>
               ))}
             </div>
-          )}
         </div>
       );
     }
