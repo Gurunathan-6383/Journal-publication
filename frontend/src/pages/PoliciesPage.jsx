@@ -1,6 +1,5 @@
 ﻿import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronRight, FileText, AlertCircle, CheckCircle2, Mail, RefreshCw } from 'lucide-react';
+import { FileText, AlertCircle, CheckCircle2, Mail, RefreshCw } from 'lucide-react';
 import api from '../api/client';
 import Seo from '../components/Seo';
 
@@ -196,10 +195,6 @@ export default function PoliciesPage() {
       <Seo title="Policies" description="Policies of the International Journal of Computational Techniques and Methods (IJCTM), including peer review, open access, publication ethics, plagiarism, and corrections/retractions." />
       <section className="bg-brand-50/60 border-b border-brand-100 py-8 md:py-10">
         <div className="container-page">
-          <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
-            <Link to="/" className="hover:text-brand-600">Home</Link><ChevronRight size={14} />
-            <span className="text-gray-700 font-medium">Policies</span>
-          </div>
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900">Policies</h1>
           <p className="mt-4 text-lg text-gray-600 max-w-4xl leading-8">
             International Journal of Computational Techniques and Methods (IJCTM) is committed to transparent, ethical, and high-quality academic publishing.

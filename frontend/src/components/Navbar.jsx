@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
@@ -13,12 +13,10 @@ export default function Navbar({ settings }) {
   const [open, setOpen] = useState(false);
   const navItems = fallbackNav;
 
-  const siteName = settings?.site_name || 'S3 Publications';
-
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200">
-      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-7 xl:px-10">
-        <div className="flex items-center justify-start lg:justify-center gap-3 lg:gap-5 xl:gap-6 py-2.5 md:py-3">
+      <div className="w-full px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center justify-between lg:justify-start py-2.5 md:py-3">
           <Link to="/" className="flex shrink-0 items-center gap-3 text-left leading-tight">
             <img
               src="/ijctm-logo.jpg"
@@ -35,7 +33,7 @@ export default function Navbar({ settings }) {
             </div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-3 xl:gap-5">
+          <nav className="hidden lg:flex items-center gap-11 lg:ml-10 xl:ml-14">
             {navItems.map((item) => (
               <NavLink
                 key={`${item.label}-${item.path}`}
@@ -52,7 +50,7 @@ export default function Navbar({ settings }) {
           </nav>
 
           <button
-            className="lg:hidden ml-auto shrink-0 p-2 rounded-md border border-gray-300 text-gray-700"
+            className="lg:hidden shrink-0 p-2 rounded-md border border-gray-300 text-gray-700"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
           >
