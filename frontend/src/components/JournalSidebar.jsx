@@ -108,7 +108,8 @@ export default function JournalSidebar({ journal, menu = [] }) {
                         {entry.children.map((child) => {
                           const href = resolveHref(child);
                           const active = isActive(child);
-                          const external = child.menu_type === 'link' && child.link_url;
+                          const isSubmitArticle = child.slug === 'submit-article' || child.slug === 'article-submission';
+                          const external = !isSubmitArticle && child.menu_type === 'link' && child.link_url;
                           const cls = `flex items-center justify-between gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                             active ? 'bg-brand-50 text-brand-700' : 'text-gray-700 hover:bg-brand-50 hover:text-brand-600'
                           }`;
@@ -137,7 +138,8 @@ export default function JournalSidebar({ journal, menu = [] }) {
               const { item } = entry;
               const href = resolveHref(item);
               const active = isActive(item);
-              const external = item.menu_type === 'link' && item.link_url;
+              const isSubmitArticle = item.slug === 'submit-article' || item.slug === 'article-submission';
+              const external = !isSubmitArticle && item.menu_type === 'link' && item.link_url;
               const cls = `flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${active ? 'bg-brand-50 text-brand-700' : 'text-gray-700 hover:bg-brand-50 hover:text-brand-600'}`;
               return (
                 <li key={item.id}>
