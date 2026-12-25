@@ -79,7 +79,7 @@ export default function JournalSidebar({ journal, menu = [] }) {
     <aside className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden sticky top-24">
       <div className="bg-brand-500 text-white px-5 py-4">
         <h3 className="font-bold text-lg">Journal Menu</h3>
-        <p className="text-brand-100 text-sm mt-0.5 line-clamp-1">{journal.name}</p>
+        <p className="text-brand-100 text-[13px] leading-snug mt-1 break-words [overflow-wrap:anywhere]">{journal.name}</p>
       </div>
       <nav className="p-2">
         {items.length === 0 ? (
