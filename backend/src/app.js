@@ -14,6 +14,7 @@ const app = express();
 
 const allowedOrigins = Array.from(new Set([
   'https://journal-publication.vercel.app',
+  'https://ijctm.vercel.app',
   'http://localhost:5173',
   ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map((s) => s.trim()).filter(Boolean) : []),
 ]));
