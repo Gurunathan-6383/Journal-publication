@@ -40,11 +40,8 @@ export default function JournalsPage() {
       setLoading(false);
     }
   };
-
   useEffect(() => { load(); }, []);
-
   const onSearch = (e) => { e.preventDefault(); load(q.trim()); };
-
   return (
     <div>
       <Seo title="Journals" description="Browse peer-reviewed academic journals published by S3 Publications." />
@@ -62,7 +59,6 @@ export default function JournalsPage() {
           </form>
         </div>
       </section>
-
       <section className="py-10 bg-white">
         <div className="container-page">
           {loading ? <Loading /> : journals.length === 0 ? (
@@ -85,7 +81,6 @@ export default function JournalsPage() {
                         </div>
                         <h2 className="text-lg md:text-xl font-bold text-gray-900 leading-snug">{j.name}</h2>
                       </div>
-
                       {infoItems.length > 0 ? (
                         <dl className="mt-4 space-y-2 text-sm">
                           {infoItems.map((item) => (
@@ -102,7 +97,6 @@ export default function JournalsPage() {
                       ) : (
                         <p className="mt-4 text-sm text-gray-500">Journal information will be available soon.</p>
                       )}
-
                       <div className="mt-5 pt-4 border-t border-gray-100 flex-1 flex items-end">
                         <Link to={`/journals/${j.slug}`} className="btn-primary w-full">
                           View Journal Details <ArrowRight size={16} />

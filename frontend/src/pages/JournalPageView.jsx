@@ -70,7 +70,6 @@ export default function JournalPageView() {
         </div>
       );
     }
-
     if (pageSlug === 'archives') {
       const volumeIssues = (volumes || []).map(v => ({ ...v, issues: (issues || []).filter(i => i.volume_id === v.id) }));
       return (
@@ -118,8 +117,6 @@ export default function JournalPageView() {
         </div>
       );
     }
-
-    // default: render stored HTML content, with fallback to journal field for known pages
     const fieldMap = {
       'aims-and-scope': journal.aims_scope,
       'author-guidelines': journal.author_guidelines,
@@ -133,7 +130,6 @@ export default function JournalPageView() {
       'journal-home': journal.description,
     };
     const finalContent = content || fieldMap[pageSlug] || '';
-
     if (!finalContent) {
       return (
         <div className="border border-dashed border-gray-300 rounded-xl p-8 text-center text-gray-500 bg-gray-50">
@@ -143,7 +139,6 @@ export default function JournalPageView() {
     }
     return <div className="prose-content" dangerouslySetInnerHTML={{ __html: finalContent }} />;
   };
-
   return (
     <div>
       <Seo title={`${title} - ${journal.name}`} description={`${title} for ${journal.name} by S3 Publications.`} />
@@ -162,7 +157,6 @@ export default function JournalPageView() {
           <p className="mt-2 text-gray-600">{journal.name}</p>
         </div>
       </section>
-
       <section className="py-12 bg-white">
         <div className="container-page grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-10 items-start">
           <div className="min-w-0">
