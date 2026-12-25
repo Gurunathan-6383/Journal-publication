@@ -100,14 +100,6 @@ export default function JournalDetailsPage() {
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={scrollToLatestArticles}
-                className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-bold px-4 py-3.5 text-sm md:text-base shadow-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-brand-300 focus:ring-offset-2"
-              >
-                <FileText size={19} />
-                View Articles
-              </button>
             </div>
             <div>
               <h1 className="text-3xl md:text-4xl font-bold text-gray-900">{journal.name}</h1>
