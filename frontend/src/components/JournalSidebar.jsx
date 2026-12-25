@@ -7,6 +7,7 @@ const POLICIES_SLUGS = new Set([
   'ethical-principles-and-publication-policy',
   'publication-policy',
   'open-access-policy',
+  'plagiarism-policy',
 ]);
 
 export default function JournalSidebar({ journal, menu = [] }) {
@@ -43,7 +44,15 @@ export default function JournalSidebar({ journal, menu = [] }) {
   };
 
   const guidelineChildren = items.filter((m) => GUIDELINES_SLUGS.has(m.slug));
-  const policyChildren = items.filter((m) => POLICIES_SLUGS.has(m.slug));
+  const policyChildren = (() => {
+    const list = items.filter((m) => POLICIES_SLUGS.has(m.slug));
+    const plagiarismIdx = list.findIndex((m) => m.slug === 'plagiarism-policy');
+    if (plagiarismIdx > -1) {
+      const [plagiarism] = list.splice(plagiarismIdx, 1);
+      list.splice(Math.min(2, list.length), 0, plagiarism);
+    }
+    return list;
+  })();
 
   const [openGroups, setOpenGroups] = useState(() => ({
     guidelines: guidelineChildren.some((m) => isActive(m)),
