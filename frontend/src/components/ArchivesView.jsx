@@ -53,15 +53,17 @@ export default function ArchivesView({ journal, menu, volumes = [], issues = [],
 
   return (
     <div>
-      {/* Full-width mint/turquoise banner */}
-      <section className="w-full h-36 md:h-48 bg-[#CDEEE8]" aria-hidden="true" />
+      <section className="bg-brand-50/60 border-b border-brand-100 py-8">
+        <div className="container-page">
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-900">Archives</h1>
+        </div>
+      </section>
 
       <section className="py-12 bg-white">
         <div className="container-page grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-10 items-start">
           <div className="min-w-0">
             {!selectedVolumeId ? (
               <>
-                <h1 className="text-3xl md:text-4xl font-bold text-[#0B1F3A] mb-8">Archives</h1>
                 {visibleVolumes.length === 0 ? (
                   <p className="text-gray-500">No published volumes available yet.</p>
                 ) : (

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import JournalBackButton from './JournalBackButton';
 
 const GUIDELINES_SLUGS = new Set(['author-guidelines', 'reviewer-guidelines', 'editor-guidelines']);
 const POLICIES_SLUGS = new Set([
@@ -9,19 +8,6 @@ const POLICIES_SLUGS = new Set([
   'publication-policy',
   'open-access-policy',
   'plagiarism-policy',
-]);
-const BACK_BUTTON_SLUGS = new Set([
-  'aims-and-scope',
-  'editorial-board',
-  'archives',
-  'author-guidelines',
-  'reviewer-guidelines',
-  'editor-guidelines',
-  'ethical-principles-and-publication-policy',
-  'open-access-policy',
-  'plagiarism-policy',
-  'article-processing-charges',
-  'indexing',
 ]);
 
 export default function JournalSidebar({ journal, menu = [] }) {
@@ -98,16 +84,8 @@ export default function JournalSidebar({ journal, menu = [] }) {
     entries.push({ type: 'item', item });
   }
 
-  const pageMatch = location.pathname.match(/^\/journals\/[^/]+\/page\/([^/]+)\/?$/);
-  const showBackButton = BACK_BUTTON_SLUGS.has(pageMatch?.[1]);
-
   return (
-    <aside className={`bg-white border border-gray-200 rounded-xl shadow-sm sticky top-24 ${showBackButton ? 'relative ml-[84px] lg:ml-0' : 'overflow-hidden'}`}>
-      {showBackButton && (
-        <div className="absolute right-full mr-3 top-4">
-          <JournalBackButton fallback={base} />
-        </div>
-      )}
+    <aside className="bg-white border border-gray-200 rounded-xl shadow-sm sticky top-24 overflow-hidden">
       <div className="bg-[#0B1F3A] text-white px-5 py-4 rounded-t-xl">
         <h3 className="font-bold text-lg text-white">Journal Menu</h3>
         <p className="text-white text-[13px] leading-snug mt-1 break-words [overflow-wrap:anywhere]">{journal.name}</p>
