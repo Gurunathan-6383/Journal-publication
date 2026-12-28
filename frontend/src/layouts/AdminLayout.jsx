@@ -17,11 +17,8 @@ const nav = [
   { to: '/admin/submissions', label: 'Submissions', icon: Inbox },
   { to: '/admin/reviewers', label: 'Reviewers', icon: Users },
   { to: '/admin/review-assignments', label: 'Review Assignments', icon: ClipboardList },
-  { to: '/admin/policies', label: 'Publisher Policies', icon: Shield },
   { to: '/admin/editor-applications', label: 'Editor Applications', icon: UserCheck },
-  { to: '/admin/contact', label: 'Contact Enquiries', icon: Mail },
   { to: '/admin/settings', label: 'Site Settings', icon: Settings },
-  { to: '/admin/users', label: 'Admin Users', icon: UserCog },
 ];
 
 const NOTIFICATION_META = {
