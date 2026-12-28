@@ -29,7 +29,7 @@ export default function Navbar({ settings }) {
                 <span className="text-brand-600">I J</span><span className="text-black"> C T M</span>
               </span>
               <span className="mt-0.5 text-left text-[10px] md:text-[11px] font-medium text-gray-600 max-w-[200px] sm:max-w-[260px] leading-snug">
-                International Journal of Computational Techniques and Management
+                International Journal of Computational Techniques and Methods
               </span>
             </div>
           </Link>

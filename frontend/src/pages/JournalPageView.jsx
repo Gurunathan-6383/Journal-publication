@@ -115,6 +115,19 @@ export default function JournalPageView() {
         <div className="container-page grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-10 items-start">
           <div className="min-w-0">
             {renderBuiltIn()}
+            {pageSlug === 'author-guidelines' && (
+              <div className="mt-8 pt-6 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center gap-4">
+                <span className="font-bold text-gray-900">WORD Template Download here:</span>
+                <a
+                  href="/IJCTM-Word-Template.docx"
+                  download="IJCTM-Word-Template.docx"
+                  className="btn-primary inline-flex items-center justify-center gap-2 w-full sm:w-auto"
+                >
+                  <Download size={18} />
+                  Download Word Template
+                </a>
+              </div>
+            )}
             {pageSlug !== 'submit-article' && pageSlug !== 'join-as-editor' && (
               <div className="mt-10 pt-6 border-t border-gray-200 flex flex-wrap gap-4">
                 <Link to={`/submit-article?journal=${journal.id}`} className="btn-primary">Submit Article <ArrowRight size={16} /></Link>
