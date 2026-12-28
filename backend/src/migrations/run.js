@@ -7,6 +7,8 @@ const { runNotificationsMigration } = require('./notificationsMigration');
 const { ensureArticleSubmissionLink } = require('../utils/articlePublish');
 const { ensureJournalInfoColumns } = require('../utils/ensureJournalSchema');
 const { ensureTrackSubmissionMenu } = require('../utils/ensureTrackSubmissionMenu');
+const { ensureAboutContentRichText } = require('../utils/ensureAboutContent');
+const { ensurePlainTextEmails } = require('../utils/ensurePlainTextEmails');
 
 async function run() {
   const sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
@@ -26,6 +28,8 @@ async function run() {
     await ensureArticleSubmissionLink();
     await ensureJournalInfoColumns();
     await ensureTrackSubmissionMenu();
+    await ensureAboutContentRichText();
+    await ensurePlainTextEmails();
     console.log('Migrations completed successfully.');
   } finally {
     await pool.end();

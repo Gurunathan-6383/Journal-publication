@@ -1,6 +1,7 @@
 const { query } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const { toPublicPath } = require('../middleware/upload');
+const { sanitizeHtml, plainTextToHtml } = require('../utils/sanitizeHtml');
 
 exports.getSettings = asyncHandler(async (req, res) => {
   const rows = await query('SELECT setting_key, setting_value, setting_type FROM website_settings ORDER BY setting_key ASC');
@@ -16,6 +17,11 @@ exports.updateSettings = asyncHandler(async (req, res) => {
     for (const [field, files] of Object.entries(req.files)) {
       if (files && files[0]) body[field] = toPublicPath(files[0]);
     }
+  }
+  // Rich-text About the Journal content is sanitized before storage while all
+  // other Site Settings fields remain unchanged.
+  if (body.about_content !== undefined) {
+    body.about_content = sanitizeHtml(plainTextToHtml(body.about_content));
   }
   // body can be a flat object of key->value
   const entries = Object.entries(body).filter(([k]) => k && !['token'].includes(k));

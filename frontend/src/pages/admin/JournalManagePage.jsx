@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { assetUrl } from '../../api/client';
 import RichTextEditor from '../../components/RichTextEditor';
+import VolumeManager from '../../components/VolumeManager';
 import Modal from '../../components/ui/Modal';
 
 const tabs = ['Details', 'Journal Content', 'Sidebar Menu', 'Editorial Board', 'Volumes & Issues'];
@@ -327,35 +328,21 @@ function BoardTab({ journalId }) {
 function VolumesTab({ journalId }) {
   const [volumes, setVolumes] = useState([]);
   const [issuesByVolume, setIssuesByVolume] = useState({});
-  const [openVol, setOpenVol] = useState(false);
   const [openIssue, setOpenIssue] = useState(false);
-  const [editingVol, setEditingVol] = useState(null);
   const [editingIssue, setEditingIssue] = useState(null);
-  const [volForm, setVolForm] = useState({ volume_number:'', year:'', title:'', description:'', is_published:1, sort_order:0 });
   const [issueForm, setIssueForm] = useState({ volume_id:'', issue_number:'', title:'', publish_date:'', is_published:1, sort_order:0 });
 
-  const load = async () => {
-    const res = await api.get(`/admin/journals/${journalId}/volumes`);
-    const vols = res.data.volumes || [];
-    setVolumes(vols);
+  const loadIssues = useCallback(async (vols) => {
+    const list = vols || (await api.get(`/admin/journals/${journalId}/volumes`)).data.volumes || [];
+    setVolumes(list);
     const map = {};
-    for (const v of vols) {
+    for (const v of list) {
       const ir = await api.get(`/admin/journals/${journalId}/volumes/${v.id}/issues`);
       map[v.id] = ir.data.issues || [];
     }
     setIssuesByVolume(map);
-  };
-  useEffect(()=>{ load().catch(()=>{}); }, [journalId]);
-
-  const saveVolume = async (e) => {
-    e.preventDefault();
-    try {
-      if (editingVol) await api.put(`/admin/journals/${journalId}/volumes/${editingVol.id}`, volForm);
-      else await api.post(`/admin/journals/${journalId}/volumes`, volForm);
-      toast.success('Volume saved.'); setOpenVol(false); load();
-    } catch (err) { toast.error(err?.response?.data?.message || 'Save failed.'); }
-  };
-  const delVolume = async (vid) => { if(!confirm('Delete this volume and its issues?')) return; await api.delete(`/admin/journals/${journalId}/volumes/${vid}`); toast.success('Deleted.'); load(); };
+  }, [journalId]);
+  useEffect(()=>{ loadIssues().catch(()=>{}); }, [loadIssues]);
 
   const saveIssue = async (e) => {
     e.preventDefault();
@@ -364,34 +351,26 @@ function VolumesTab({ journalId }) {
       if (!vid) return toast.error('Select a volume.');
       if (editingIssue) await api.put(`/admin/journals/${journalId}/volumes/${vid}/issues/${editingIssue.id}`, issueForm);
       else await api.post(`/admin/journals/${journalId}/volumes/${vid}/issues`, issueForm);
-      toast.success('Issue saved.'); setOpenIssue(false); load();
+      toast.success('Issue saved.'); setOpenIssue(false); await loadIssues();
     } catch (err) { toast.error(err?.response?.data?.message || 'Save failed.'); }
   };
-  const delIssue = async (vid, iid) => { if(!confirm('Delete this issue?')) return; await api.delete(`/admin/journals/${journalId}/volumes/${vid}/issues/${iid}`); toast.success('Deleted.'); load(); };
+  const delIssue = async (vid, iid) => { if(!confirm('Delete this issue?')) return; await api.delete(`/admin/journals/${journalId}/volumes/${vid}/issues/${iid}`); toast.success('Deleted.'); await loadIssues(); };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      <VolumeManager journalId={journalId} onChanged={loadIssues} />
+
       <div className="admin-card p-5 flex items-center justify-between gap-4 flex-wrap">
-        <div><h2 className="text-lg font-semibold text-gray-900">Volumes & Issues</h2><p className="text-sm text-gray-500 mt-1">Create volumes and issues for this journal. Articles can be assigned to them.</p></div>
-        <div className="flex gap-2">
-          <button className="btn-secondary" onClick={()=>{ setEditingVol(null); setVolForm({ volume_number:'', year:new Date().getFullYear(), title:'', description:'', is_published:1, sort_order:0 }); setOpenVol(true); }}>Add Volume</button>
-          <button className="btn-primary" onClick={()=>{ setEditingIssue(null); setIssueForm({ volume_id: volumes[0]?.id || '', issue_number:'', title:'', publish_date:'', is_published:1, sort_order:0 }); setOpenIssue(true); }}>Add Issue</button>
-        </div>
+        <div><h2 className="text-lg font-semibold text-gray-900">Issues</h2><p className="text-sm text-gray-500 mt-1">Add issues under a volume. Articles can be assigned to them.</p></div>
+        <button className="btn-primary" onClick={()=>{ setEditingIssue(null); setIssueForm({ volume_id: volumes[0]?.id || '', issue_number:'', title:'', publish_date:'', is_published:1, sort_order:0 }); setOpenIssue(true); }}>Add Issue</button>
       </div>
 
       {volumes.length === 0 ? (
         <div className="admin-card p-8 text-center text-gray-500">No volumes yet. Create a volume first, then add issues.</div>
       ) : volumes.map(v => (
         <div key={v.id} className="admin-card overflow-hidden">
-          <div className="px-5 py-4 bg-brand-50 border-b border-brand-100 flex items-center justify-between gap-4 flex-wrap">
-            <div>
-              <h3 className="font-semibold text-gray-900">Volume {v.volume_number} {v.year ? `(${v.year})` : ''} {v.title ? `- ${v.title}` : ''}</h3>
-              <p className="text-xs text-gray-500 mt-0.5">{v.is_published ? 'Published' : 'Hidden'}</p>
-            </div>
-            <div className="flex gap-2">
-              <button onClick={()=>{ setEditingVol(v); setVolForm({ volume_number:v.volume_number||'', year:v.year||'', title:v.title||'', description:v.description||'', is_published:v.is_published?1:0, sort_order:v.sort_order||0 }); setOpenVol(true); }} className="px-3 py-1.5 text-xs font-semibold rounded border border-gray-300 bg-white">Edit</button>
-              <button onClick={()=>delVolume(v.id)} className="px-3 py-1.5 text-xs font-semibold rounded border border-red-200 text-red-600 bg-white">Delete</button>
-            </div>
+          <div className="px-5 py-4 bg-brand-50 border-b border-brand-100">
+            <h3 className="font-semibold text-gray-900">{v.display_name || `Volume ${v.volume_number} ${v.year ? `(${v.year})` : ''}`}</h3>
           </div>
           <div className="p-5">
             {(issuesByVolume[v.id] || []).length === 0 ? <p className="text-sm text-gray-500">No issues in this volume.</p> : (
@@ -413,20 +392,6 @@ function VolumesTab({ journalId }) {
           </div>
         </div>
       ))}
-
-      <Modal open={openVol} title={editingVol ? 'Edit Volume' : 'Add Volume'} onClose={()=>setOpenVol(false)}>
-        <form onSubmit={saveVolume} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div><label className="admin-label">Volume Number *</label><input className="admin-input" value={volForm.volume_number} onChange={e=>setVolForm({...volForm,volume_number:e.target.value})} required /></div>
-            <div><label className="admin-label">Year</label><input type="number" className="admin-input" value={volForm.year} onChange={e=>setVolForm({...volForm,year:e.target.value})} /></div>
-            <div className="md:col-span-2"><label className="admin-label">Title (optional)</label><input className="admin-input" value={volForm.title} onChange={e=>setVolForm({...volForm,title:e.target.value})} /></div>
-            <div className="md:col-span-2"><label className="admin-label">Description</label><textarea className="admin-input min-h-[80px]" value={volForm.description} onChange={e=>setVolForm({...volForm,description:e.target.value})} /></div>
-            <div><label className="admin-label">Sort Order</label><input type="number" className="admin-input" value={volForm.sort_order} onChange={e=>setVolForm({...volForm,sort_order:Number(e.target.value)})} /></div>
-          </div>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!Number(volForm.is_published)} onChange={e=>setVolForm({...volForm,is_published:e.target.checked?1:0})} /> Published</label>
-          <div className="flex justify-end gap-3"><button type="button" className="btn-secondary" onClick={()=>setOpenVol(false)}>Cancel</button><button type="submit" className="btn-primary">Save Volume</button></div>
-        </form>
-      </Modal>
 
       <Modal open={openIssue} title={editingIssue ? 'Edit Issue' : 'Add Issue'} onClose={()=>setOpenIssue(false)}>
         <form onSubmit={saveIssue} className="space-y-4">

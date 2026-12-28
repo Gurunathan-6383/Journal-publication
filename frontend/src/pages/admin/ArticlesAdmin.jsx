@@ -129,7 +129,7 @@ export default function ArticlesAdmin() {
               <label className="admin-label">Volume</label>
               <select className="admin-input" value={form.volume_id} onChange={e=>{ set('volume_id', e.target.value); set('issue_id',''); }}>
                 <option value="">Select volume</option>
-                {volumes.map(v => <option key={v.id} value={v.id}>Volume {v.volume_number} {v.year?`(${v.year})`:''}</option>)}
+                {volumes.map(v => <option key={v.id} value={v.id}>{v.display_name || `Volume ${v.volume_number} ${v.year?`(${v.year})`:''}`}</option>)}
               </select>
             </div>
             <div>

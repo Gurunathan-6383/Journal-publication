@@ -10,6 +10,8 @@ const { ensureNotificationColumns } = require('./src/migrations/notificationsMig
 const { ensureArticleSubmissionLink } = require('./src/utils/articlePublish');
 const { ensureJournalInfoColumns } = require('./src/utils/ensureJournalSchema');
 const { ensureTrackSubmissionMenu } = require('./src/utils/ensureTrackSubmissionMenu');
+const { ensureAboutContentRichText } = require('./src/utils/ensureAboutContent');
+const { ensurePlainTextEmails } = require('./src/utils/ensurePlainTextEmails');
 
 const PORT = process.env.PORT || 5000;
 
@@ -47,6 +49,16 @@ async function start() {
       await ensureTrackSubmissionMenu();
     } catch (err) {
       console.error('Track Submission menu auto-migration failed (non-fatal):', err.message);
+    }
+    try {
+      await ensureAboutContentRichText();
+    } catch (err) {
+      console.error('About the Journal rich-text auto-migration failed (non-fatal):', err.message);
+    }
+    try {
+      await ensurePlainTextEmails();
+    } catch (err) {
+      console.error('Plain-text email cleanup auto-migration failed (non-fatal):', err.message);
     }
   }
 

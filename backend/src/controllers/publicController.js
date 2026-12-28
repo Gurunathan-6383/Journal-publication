@@ -3,6 +3,8 @@ const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
 const { sendMail } = require('../utils/mailer');
 const { ensureJournalInfoColumns } = require('../utils/ensureJournalSchema');
+const { ensureVolumeColumns } = require('../utils/ensureVolumeSchema');
+const { stripEmailLinks } = require('../utils/sanitizeHtml');
 
 function parseJSON(val, fallback) {
   if (!val) return fallback;
@@ -88,8 +90,9 @@ exports.getJournalBySlug = asyncHandler(async (req, res) => {
      ORDER BY sort_order ASC, id ASC`,
     [journal.id]
   );
+  await ensureVolumeColumns();
   const volumes = await query(
-    'SELECT * FROM volumes WHERE journal_id = ? AND is_published = 1 ORDER BY year DESC, CAST(volume_number AS UNSIGNED) DESC, sort_order DESC, id DESC',
+    'SELECT * FROM volumes WHERE journal_id = ? AND is_published = 1 ORDER BY sort_order ASC, year DESC, CAST(volume_number AS UNSIGNED) DESC, id DESC',
     [journal.id]
   );
   const issues = await query(
@@ -107,10 +110,13 @@ exports.getJournalBySlug = asyncHandler(async (req, res) => {
   for (const art of articles) {
     art.authors = await query('SELECT name, affiliation, is_corresponding, email FROM article_authors WHERE article_id = ? ORDER BY sort_order ASC, id ASC', [art.id]);
   }
-  const editorialBoard = await query(
+  const editorialBoard = (await query(
     'SELECT * FROM editorial_board WHERE journal_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC',
     [journal.id]
-  );
+  )).map((m) => ({
+    ...m,
+    email: m.email ? stripEmailLinks(String(m.email)).replace(/<[^>]*>/g, '').trim() : m.email,
+  }));
   const latestArticles = articles.slice(0, 10);
   res.json({ success: true, journal, menu, volumes, issues, articles, latestArticles, editorialBoard });
 });
@@ -169,7 +175,50 @@ exports.getJournalPage = asyncHandler(async (req, res) => {
     }
   }
 
-  res.json({ success: true, journal, menuItem, page: { ...page, title, content, slug: pageSlug } });
+  res.json({ success: true, journal, menuItem, page: { ...page, title, content: stripEmailLinks(content || ''), slug: pageSlug } });
+});
+
+function volumeLabel(v) {
+  if (!v) return '';
+  return v.display_name || `Volume ${v.volume_number}${v.year ? ` (${v.year})` : ''}`;
+}
+
+exports.getVolumeArchive = asyncHandler(async (req, res) => {
+  await ensureVolumeColumns();
+  const { slug, volumeId } = req.params;
+  let jRows = await query('SELECT id, name, slug FROM journals WHERE slug = ? AND is_active = 1 LIMIT 1', [slug]);
+  if (!jRows.length && (slug === 'ijctm' || slug === 'default')) {
+    jRows = await query('SELECT id, name, slug FROM journals WHERE is_active = 1 ORDER BY id ASC LIMIT 1');
+  }
+  if (!jRows.length) throw new AppError('Journal not found.', 404);
+  const journal = jRows[0];
+
+  const vRows = await query(
+    'SELECT * FROM volumes WHERE id = ? AND journal_id = ? AND is_published = 1 LIMIT 1',
+    [volumeId, journal.id]
+  );
+  if (!vRows.length) throw new AppError('Volume not found.', 404);
+  const volume = { ...vRows[0], display_label: volumeLabel(vRows[0]) };
+
+  const issues = await query(
+    'SELECT * FROM issues WHERE journal_id = ? AND volume_id = ? AND is_published = 1 ORDER BY sort_order ASC, publish_date DESC, id DESC',
+    [journal.id, volume.id]
+  );
+  const articles = await query(
+    `SELECT a.id, a.title, a.slug, a.article_type, a.abstract, a.keywords, a.doi, a.pages, a.published_date,
+            a.pdf_path, a.volume_id, a.issue_id, a.status, i.issue_number, i.title AS issue_title
+     FROM articles a
+     LEFT JOIN issues i ON i.id = a.issue_id
+     WHERE a.journal_id = ? AND a.volume_id = ? AND a.status = 'published'
+     ORDER BY COALESCE(a.published_date, a.created_at) DESC, a.id DESC`,
+    [journal.id, volume.id]
+  );
+  // Empty volumes are hidden from the public Archives page and direct links too.
+  if (!articles.length) throw new AppError('Volume not found.', 404);
+  for (const art of articles) {
+    art.authors = await query('SELECT name, affiliation, is_corresponding, email FROM article_authors WHERE article_id = ? ORDER BY sort_order ASC, id ASC', [art.id]);
+  }
+  res.json({ success: true, journal, volume, issues, articles });
 });
 
 exports.getArticleBySlug = asyncHandler(async (req, res) => {

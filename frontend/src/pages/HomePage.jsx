@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, CheckCircle2, FileText, Users, Globe, ShieldCheck
 import api, { assetUrl } from '../api/client';
 import Seo from '../components/Seo';
 import Loading from '../components/ui/Loading';
+import SafeHtml from '../components/SafeHtml';
 
 function getSection(sections, key) {
   return sections.find((s) => s.section_key === key) || null;
@@ -139,9 +140,10 @@ export default function HomePage() {
             <div>
               <p className="text-brand-600 font-semibold uppercase tracking-wider text-sm mb-3">About Us</p>
               <h2 className="section-title">{about?.title || 'About S3 Publications'}</h2>
-              <p className="mt-5 text-gray-600 leading-8">
-                {parseMaybe(about?.content)?.body || about?.subtitle || settings.about_content || 'S3 Publications is committed to advancing scholarly communication by providing an accessible, ethical, and high-quality publishing platform. We support researchers worldwide with a streamlined submission process, rigorous peer review, and broad visibility for published work.'}
-              </p>
+              <SafeHtml
+                html={settings.about_content || parseMaybe(about?.content)?.body || about?.subtitle || 'S3 Publications is committed to advancing scholarly communication by providing an accessible, ethical, and high-quality publishing platform. We support researchers worldwide with a streamlined submission process, rigorous peer review, and broad visibility for published work.'}
+                className="mt-5 prose-content text-gray-600 leading-8"
+              />
               <div className="mt-6 space-y-3">
                 {['Transparent peer review process', 'Ethical and professional publishing standards', 'Dedicated support for authors and editors', 'Wide visibility for published research'].map((t, i) => (
                   <div key={i} className="flex items-start gap-3">

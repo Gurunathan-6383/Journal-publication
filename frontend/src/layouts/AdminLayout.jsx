@@ -12,6 +12,7 @@ const nav = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/journals', label: 'Journal Management', icon: BookOpen },
   { to: '/admin/journal-sidebar', label: 'Journal Sidebar Management', icon: List },
+  { to: '/admin/volumes', label: 'Journal Volume Management', icon: Newspaper },
   { to: '/admin/articles', label: 'Articles', icon: FileText },
   { to: '/admin/submissions', label: 'Submissions', icon: Inbox },
   { to: '/admin/reviewers', label: 'Reviewers', icon: Users },

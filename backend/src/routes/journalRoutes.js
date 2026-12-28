@@ -33,6 +33,7 @@ router.delete('/:journalId/editorial-board/:memberId', ctrl.deleteBoardMember);
 // Volumes
 router.get('/:journalId/volumes', ctrl.listVolumes);
 router.post('/:journalId/volumes', uploadImage.single('cover_image'), ctrl.createVolume);
+router.put('/:journalId/volumes/reorder', ctrl.reorderVolumes);
 router.put('/:journalId/volumes/:volumeId', uploadImage.single('cover_image'), ctrl.updateVolume);
 router.delete('/:journalId/volumes/:volumeId', ctrl.deleteVolume);
 

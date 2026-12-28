@@ -1,6 +1,21 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import api, { assetUrl } from '../../api/client';
+import RichTextEditor from '../../components/RichTextEditor';
+
+// Existing plain-text About the Journal values are wrapped into paragraphs so
+// the rich text editor loads them without losing a single character.
+function toRichText(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  if (/<[a-z][\s\S]*>/i.test(text)) return text;
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  return escaped.split(/\r?\n\s*\r?\n/).map((p) => `<p>${p.replace(/\r?\n/g, '<br>')}</p>`).join('');
+}
 
 const fields = [
   ['site_name','Site Name'], ['tagline','Tagline'], ['contact_email','Contact Email'], ['contact_phone','Contact Phone'],
@@ -18,7 +33,12 @@ export default function SettingsAdmin() {
   const [logo, setLogo] = useState(null);
   const [favicon, setFavicon] = useState(null);
 
-  const load = async () => { const res = await api.get('/admin/settings'); setSettings(res.data.settings || {}); };
+  const load = async () => {
+    const res = await api.get('/admin/settings');
+    const next = res.data.settings || {};
+    next.about_content = toRichText(next.about_content);
+    setSettings(next);
+  };
   useEffect(()=>{ load().finally(()=>setLoading(false)); }, []);
 
   const set = (k,v) => setSettings(s => ({ ...s, [k]: v }));
@@ -66,6 +86,16 @@ export default function SettingsAdmin() {
               </div>
             ))}
           </div>
+        </div>
+        <div className="admin-card p-6">
+          <h2 className="font-semibold text-gray-900 mb-1">About the Journal</h2>
+          <p className="text-sm text-gray-500 mb-4">Edit the complete About the Journal content displayed on the public Home Page.</p>
+          <label className="admin-label">About the Journal Content</label>
+          <RichTextEditor
+            value={settings.about_content || ''}
+            onChange={(v) => set('about_content', v)}
+            minHeight={260}
+          />
         </div>
         <div className="admin-card p-6">
           <h2 className="font-semibold text-gray-900 mb-4">Article Export</h2>

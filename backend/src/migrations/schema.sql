@@ -191,6 +191,7 @@ CREATE TABLE IF NOT EXISTS volumes (
   journal_id INT NOT NULL,
   volume_number VARCHAR(50) NOT NULL,
   year INT NULL,
+  display_name VARCHAR(255) NULL,
   title VARCHAR(255) NULL,
   cover_image VARCHAR(500) NULL,
   description TEXT NULL,

@@ -5,19 +5,27 @@ import api, { assetUrl } from '../api/client';
 import Seo from '../components/Seo';
 import Loading from '../components/ui/Loading';
 import JournalSidebar from '../components/JournalSidebar';
+import SafeHtml from '../components/SafeHtml';
 
 export default function JournalDetailsPage() {
   const { slug: paramSlug } = useParams();
   const slug = paramSlug || 'ijctm';
   const [data, setData] = useState(null);
+  const [settings, setSettings] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
 
   useEffect(() => {
     setLoading(true);
-    api.get(`/public/journals/${slug}`)
-      .then((res) => setData(res.data))
+    Promise.all([
+      api.get(`/public/journals/${slug}`),
+      api.get('/public/settings').catch(() => ({ data: { settings: {} } })),
+    ])
+      .then(([res, settingsRes]) => {
+        setData(res.data);
+        setSettings(settingsRes.data?.settings || {});
+      })
       .catch((err) => setError(err?.response?.data?.message || 'Journal not found.'))
       .finally(() => setLoading(false));
   }, [slug]);
@@ -116,8 +124,11 @@ export default function JournalDetailsPage() {
             {/* About / Description */}
             <div className="bg-white">
               <h2 className="text-2xl font-bold text-gray-900 mb-4">About the Journal</h2>
-              {journal.description ? (
-                <div className="prose-content text-gray-700" dangerouslySetInnerHTML={{ __html: journal.description }} />
+              {settings.about_content || journal.description ? (
+                <SafeHtml
+                  html={settings.about_content || journal.description}
+                  className="prose-content text-gray-700"
+                />
               ) : (
                 <p className="text-gray-600 leading-7">{journal.short_description || 'Journal description will be available soon.'}</p>
               )}

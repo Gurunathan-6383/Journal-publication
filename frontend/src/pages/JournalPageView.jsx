@@ -5,6 +5,8 @@ import api, { assetUrl } from '../api/client';
 import Seo from '../components/Seo';
 import Loading from '../components/ui/Loading';
 import JournalSidebar from '../components/JournalSidebar';
+import ArchivesView from '../components/ArchivesView';
+import SafeHtml from '../components/SafeHtml';
 
 export default function JournalPageView() {
   const { slug, pageSlug } = useParams();
@@ -48,7 +50,7 @@ export default function JournalPageView() {
     if (pageSlug === 'editorial-board') {
       return (
         <div>
-          {content && <div className="prose-content mb-8" dangerouslySetInnerHTML={{ __html: content }} />}
+          {content && <SafeHtml html={content} className="prose-content mb-8" />}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {editorialBoard.map((m) => (
                 <div key={m.id} className="border border-gray-200 rounded-xl p-5 bg-white flex gap-4">
@@ -62,58 +64,11 @@ export default function JournalPageView() {
                     {m.department && <p className="text-sm text-gray-600">{m.department}</p>}
                     {m.institution && <p className="text-sm text-gray-600">{m.institution}</p>}
                     {m.country && <p className="text-sm text-gray-500">{m.country}</p>}
-                    {m.email && <p className="text-sm text-gray-500 mt-1">{m.email}</p>}
+                    {m.email && <p className="text-sm text-gray-700 mt-1">{m.email}</p>}
                   </div>
                 </div>
               ))}
             </div>
-        </div>
-      );
-    }
-    if (pageSlug === 'archives') {
-      const volumeIssues = (volumes || []).map(v => ({ ...v, issues: (issues || []).filter(i => i.volume_id === v.id) }));
-      return (
-        <div>
-          {content && <div className="prose-content mb-8" dangerouslySetInnerHTML={{ __html: content }} />}
-          {volumeIssues.length === 0 ? (
-            <div className="border border-dashed border-gray-300 rounded-xl p-8 text-center text-gray-500 bg-gray-50">No archives available yet.</div>
-          ) : (
-            <div className="space-y-6">
-              {volumeIssues.map(v => (
-                <div key={v.id} className="border border-gray-200 rounded-xl overflow-hidden">
-                  <div className="bg-brand-50 px-5 py-4 border-b border-brand-100">
-                    <h3 className="font-bold text-gray-900">Volume {v.volume_number}{v.year ? ` (${v.year})` : ''}</h3>
-                    {v.description && <p className="text-sm text-gray-600 mt-1">{v.description}</p>}
-                  </div>
-                  <div className="p-5 space-y-4">
-                    {v.issues.length === 0 ? <p className="text-sm text-gray-500">No issues in this volume.</p> : v.issues.map(iss => {
-                      const issueArticles = (articles || []).filter(a => a.issue_id === iss.id);
-                      return (
-                        <div key={iss.id} className="border border-gray-100 rounded-lg p-4">
-                          <h4 className="font-semibold text-gray-900">Issue {iss.issue_number}{iss.title ? ` - ${iss.title}` : ''}</h4>
-                          {iss.publish_date && <p className="text-xs text-gray-500 mt-1">Published: {new Date(iss.publish_date).toLocaleDateString()}</p>}
-                          {issueArticles.length > 0 && (
-                            <ul className="mt-3 space-y-3">
-                              {issueArticles.map(a => (
-                                <li key={a.id} className="text-sm border-t border-gray-100 pt-3">
-                                  <Link to={`/journals/${journal.slug}/article/${a.slug}`} className="font-medium text-gray-900 hover:text-brand-600">{a.title}</Link>
-                                  <p className="text-gray-500 mt-0.5">{a.authors?.map(x => x.name).join(', ')}</p>
-                                  <div className="mt-1 flex gap-3">
-                                    <Link to={`/journals/${journal.slug}/article/${a.slug}`} className="text-brand-600 hover:underline">Read More</Link>
-                                    {a.pdf_path && <a href={assetUrl(a.pdf_path)} target="_blank" rel="noreferrer" className="text-brand-600 hover:underline inline-flex items-center gap-1"><Download size={13} /> PDF</a>}
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       );
     }
@@ -137,8 +92,17 @@ export default function JournalPageView() {
         </div>
       );
     }
-    return <div className="prose-content" dangerouslySetInnerHTML={{ __html: finalContent }} />;
+    return <SafeHtml html={finalContent} className="prose-content" />;
   };
+  if (pageSlug === 'archives') {
+    return (
+      <div>
+        <Seo title={`${title} - ${journal.name}`} description={`Journal archives for ${journal.name} by S3 Publications.`} />
+        <ArchivesView journal={journal} menu={menu} volumes={volumes} issues={issues} articles={articles} />
+      </div>
+    );
+  }
+
   return (
     <div>
       <Seo title={`${title} - ${journal.name}`} description={`${title} for ${journal.name} by S3 Publications.`} />
