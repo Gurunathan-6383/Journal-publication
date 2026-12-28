@@ -61,7 +61,7 @@ export default function ArchivesView({ journal, menu, volumes = [], issues = [],
           <div className="min-w-0">
             {!selectedVolumeId ? (
               <>
-                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8">Journal Volumes</h1>
+                <h1 className="text-3xl md:text-4xl font-bold text-[#0B1F3A] mb-8">Archives</h1>
                 {visibleVolumes.length === 0 ? (
                   <p className="text-gray-500">No published volumes available yet.</p>
                 ) : (
