@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { BookOpen, Mail, Calendar, Clock, Globe, FileText, ArrowRight, Download, ChevronRight, Search, X, Layers } from 'lucide-react';
+import { BookOpen, Mail, Calendar, Clock, Globe, FileText, ArrowRight, Download, Search, X, Layers } from 'lucide-react';
 import api, { assetUrl } from '../api/client';
 import Seo from '../components/Seo';
 import Loading from '../components/ui/Loading';
@@ -81,13 +81,6 @@ export default function JournalDetailsPage() {
       {/* Header / Banner */}
       <section className="bg-brand-50/60 border-b border-brand-100 py-8">
         <div className="container-page">
-          {paramSlug && (
-            <div className="flex items-center gap-2 text-sm text-gray-500 mb-4 flex-wrap">
-              <Link to="/" className="hover:text-brand-600">Home</Link>
-              <ChevronRight size={14} />
-              <span className="text-gray-700 font-medium line-clamp-1">{journal.name}</span>
-            </div>
-          )}
           <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-8 items-start">
             <div className="bg-white border border-brand-200 rounded-xl p-3 shadow-sm">
               <div className="aspect-[3/4] bg-brand-50 rounded-lg overflow-hidden flex items-center justify-center">

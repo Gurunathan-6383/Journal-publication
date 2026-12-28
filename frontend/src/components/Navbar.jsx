@@ -7,6 +7,7 @@ const fallbackNav = [
   { label: 'ARTICLE SUBMISSION', path: '/article-submission' },
   { label: 'POLICIES', path: '/policies' },
   { label: 'JOIN US', path: '/join-as-editor' },
+  { label: 'CONTACT US', path: '/contact' },
 ];
 
 export default function Navbar({ settings }) {

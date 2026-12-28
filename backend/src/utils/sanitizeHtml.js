@@ -1,9 +1,19 @@
-// Allowlist-based HTML sanitizer for rich-text policy content (no external deps).
+﻿// Allowlist-based HTML sanitizer for rich-text policy content (no external deps).
 const ALLOWED_TAGS = new Set([
   'p','br','strong','b','em','i','u','s','strike','h1','h2','h3','h4','ul','ol','li','blockquote','a','code','pre','hr','span'
 ]);
 const ALLOWED_ATTRS = {
   a: new Set(['href','title','target','rel']),
+  p: new Set(['style']),
+  h1: new Set(['style']),
+  h2: new Set(['style']),
+  h3: new Set(['style']),
+  h4: new Set(['style']),
+  blockquote: new Set(['style']),
+  li: new Set(['style']),
+  ul: new Set(['style']),
+  ol: new Set(['style']),
+  span: new Set(['style']),
 };
 
 function escapeAttr(v) {
@@ -14,6 +24,11 @@ function cleanUrl(url) {
   const s = String(url || '').trim();
   if (/^(https?:|mailto:|\/|#)/i.test(s)) return s;
   return null;
+}
+
+function cleanStyle(value) {
+  const m = String(value || '').match(/text-align\s*:\s*(left|center|right|justify)\s*;?/i);
+  return m ? `text-align: ${m[1].toLowerCase()}` : null;
 }
 
 function sanitizeHtml(input) {
@@ -42,6 +57,10 @@ function sanitizeHtml(input) {
           attrs += ` href="${escapeAttr(safe)}" rel="noopener noreferrer"`;
         } else if (name === 'target') {
           if (value === '_blank') attrs += ' target="_blank"';
+        } else if (name === 'style') {
+          const safeStyle = cleanStyle(value);
+          if (!safeStyle) continue;
+          attrs += ` style="${escapeAttr(safeStyle)}"`;
         } else {
           attrs += ` ${name}="${escapeAttr(value)}"`;
         }

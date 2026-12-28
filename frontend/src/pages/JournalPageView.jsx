@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronRight, Download, ArrowRight } from 'lucide-react';
+import { Download, ArrowRight } from 'lucide-react';
 import api, { assetUrl } from '../api/client';
 import Seo from '../components/Seo';
 import Loading from '../components/ui/Loading';
@@ -144,17 +144,7 @@ export default function JournalPageView() {
       <Seo title={`${title} - ${journal.name}`} description={`${title} for ${journal.name} by S3 Publications.`} />
       <section className="bg-brand-50/60 border-b border-brand-100 py-8">
         <div className="container-page">
-          <div className="flex items-center gap-2 text-sm text-gray-500 mb-3 flex-wrap">
-            <Link to="/" className="hover:text-brand-600">Home</Link>
-            <ChevronRight size={14} />
-            <Link to="/journals" className="hover:text-brand-600">Journals</Link>
-            <ChevronRight size={14} />
-            <Link to={`/journals/${journal.slug}`} className="hover:text-brand-600">{journal.name}</Link>
-            <ChevronRight size={14} />
-            <span className="text-gray-700 font-medium">{title}</span>
-          </div>
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900">{title}</h1>
-          <p className="mt-2 text-gray-600">{journal.name}</p>
         </div>
       </section>
       <section className="py-12 bg-white">

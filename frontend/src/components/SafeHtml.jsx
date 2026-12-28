@@ -1,12 +1,29 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
 const ALLOWED_TAGS = new Set([
   'P','BR','STRONG','B','EM','I','U','S','STRIKE','H1','H2','H3','H4','UL','OL','LI','BLOCKQUOTE','A','CODE','PRE','HR','SPAN','DIV'
 ]);
-const ALLOWED_ATTRS = { A: new Set(['href', 'title', 'target', 'rel']) };
+const ALLOWED_ATTRS = {
+  A: new Set(['href', 'title', 'target', 'rel']),
+  P: new Set(['style']),
+  H1: new Set(['style']),
+  H2: new Set(['style']),
+  H3: new Set(['style']),
+  H4: new Set(['style']),
+  BLOCKQUOTE: new Set(['style']),
+  LI: new Set(['style']),
+  UL: new Set(['style']),
+  OL: new Set(['style']),
+  SPAN: new Set(['style']),
+  DIV: new Set(['style']),
+};
 function cleanUrl(url) {
   const s = String(url || '').trim();
   if (/^(https?:|mailto:|\/|#)/i.test(s)) return s;
   return null;
+}
+function cleanStyle(value) {
+  const m = String(value || '').match(/text-align\s*:\s*(left|center|right|justify)\s*;?/i);
+  return m ? `text-align: ${m[1].toLowerCase()}` : null;
 }
 function sanitize(input) {
   if (!input) return '';
@@ -26,6 +43,10 @@ function sanitize(input) {
           if (!safe) { child.removeAttribute(attr.name); continue; }
           child.setAttribute('href', safe);
           child.setAttribute('rel', 'noopener noreferrer');
+        } else if (name === 'style') {
+          const safeStyle = cleanStyle(attr.value);
+          if (!safeStyle) { child.removeAttribute(attr.name); continue; }
+          child.setAttribute('style', safeStyle);
         }
       }
       walk(child);
