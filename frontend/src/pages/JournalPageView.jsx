@@ -119,8 +119,8 @@ export default function JournalPageView() {
               <div className="mt-8 pt-6 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center gap-4">
                 <span className="font-bold text-gray-900">WORD Template Download here:</span>
                 <a
-                  href="/IJCTM-Word-Template.docx"
-                  download="IJCTM-Word-Template.docx"
+                  href="/IJCTM.docx"
+                  download="IJCTM.docx"
                   className="btn-primary inline-flex items-center justify-center gap-2 w-full sm:w-auto"
                 >
                   <Download size={18} />

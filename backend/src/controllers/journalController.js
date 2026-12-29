@@ -369,10 +369,25 @@ function cleanIntOrNull(value, fallback = null) {
   return Number.isFinite(n) ? Math.trunc(n) : fallback;
 }
 
+function cleanYear(value, fallback = null) {
+  if (value === undefined) return fallback;
+  if (value === null || String(value).trim() === '') return null;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1900 || n > 2200) {
+    throw new AppError('Publication year must be between 1900 and 2200.', 400);
+  }
+  return n;
+}
+
 function cleanDateOrNull(value, fallback = null) {
   if (value === undefined) return fallback;
   if (value === null || String(value).trim() === '') return null;
-  return String(value).slice(0, 10);
+  const s = String(value).trim().slice(0, 10);
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T00:00:00Z`) : null;
+  if (!d || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s) {
+    throw new AppError('Invalid date. Expected YYYY-MM-DD format.', 400);
+  }
+  return s;
 }
 
 function defaultVolumeLabel(number, year) {
@@ -434,7 +449,7 @@ exports.createVolume = asyncHandler(async (req, res) => {
   const volumeNumber = String(b.volume_number ?? '').trim();
   if (!volumeNumber) throw new AppError('Volume number is required.', 400);
   await assertUniqueVolume(req.params.journalId, volumeNumber);
-  const year = cleanIntOrNull(b.year, null);
+  const year = cleanYear(b.year, null);
   const cover = req.file ? toPublicPath(req.file) : (b.cover_image || null);
   const displayName = b.display_name && String(b.display_name).trim()
     ? String(b.display_name).trim()
@@ -459,7 +474,7 @@ exports.updateVolume = asyncHandler(async (req, res) => {
   const b = req.body;
   const nextNumber = b.volume_number !== undefined ? String(b.volume_number).trim() : String(old.volume_number);
   if (!nextNumber) throw new AppError('Volume number is required.', 400);
-  const nextYear = b.year !== undefined ? cleanIntOrNull(b.year, null) : old.year;
+  const nextYear = b.year !== undefined ? cleanYear(b.year, null) : old.year;
   await assertUniqueVolume(journalId, nextNumber, volumeId);
 
   const cover = req.file ? toPublicPath(req.file) : (b.cover_image !== undefined ? (b.cover_image || null) : old.cover_image);
@@ -567,7 +582,7 @@ exports.createIssue = asyncHandler(async (req, res) => {
   const issueNumber = String(b.issue_number ?? '').trim();
   if (!issueNumber) throw new AppError('Issue number is required.', 400);
   await assertUniqueIssue(volumeId, issueNumber);
-  const year = b.year !== undefined && b.year !== '' ? cleanIntOrNull(b.year, volume.year) : (volume.year ? Number(volume.year) : null);
+  const year = b.year !== undefined && b.year !== '' ? cleanYear(b.year, volume.year) : (volume.year ? Number(volume.year) : null);
   const sortOrder = b.sort_order !== undefined && b.sort_order !== '' ? Number(b.sort_order) || 0 : 0;
   const result = await query(
     `INSERT INTO issues (journal_id, volume_id, issue_number, title, period, year, publish_date, is_published, sort_order)
@@ -596,7 +611,7 @@ exports.updateIssue = asyncHandler(async (req, res) => {
   if (!issueNumber) throw new AppError('Issue number is required.', 400);
   await assertUniqueIssue(nextVolumeId, issueNumber, issueId);
 
-  const nextYear = b.year !== undefined ? cleanIntOrNull(b.year, null) : old.year;
+  const nextYear = b.year !== undefined ? cleanYear(b.year, null) : old.year;
   const nextPublished = b.is_published !== undefined ? toBool01(b.is_published, old.is_published) : Number(old.is_published);
   const nextSortOrder = b.sort_order !== undefined && b.sort_order !== '' ? Number(b.sort_order) || 0 : old.sort_order;
 

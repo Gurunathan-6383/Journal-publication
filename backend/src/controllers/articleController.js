@@ -45,7 +45,9 @@ function cleanDate(value, fallback = null) {
   if (value === undefined) return fallback;
   if (value === null || String(value).trim() === '') return null;
   const s = String(value).trim().slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : fallback;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return fallback;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s ? s : fallback;
 }
 
 function normalizeStatus(value, fallback = 'draft') {
