@@ -28,7 +28,7 @@ import HomeAdmin from './pages/admin/HomeAdmin';
 import JournalsAdmin from './pages/admin/JournalsAdmin';
 import JournalManagePage from './pages/admin/JournalManagePage';
 import JournalSidebarAdmin from './pages/admin/JournalSidebarAdmin';
-import JournalVolumesAdmin from './pages/admin/JournalVolumesAdmin';
+import ArchivesAdmin from './pages/admin/ArchivesAdmin';
 import ArticlesAdmin from './pages/admin/ArticlesAdmin';
 import SubmissionsAdmin from './pages/admin/SubmissionsAdmin';
 import ReviewersAdmin from './pages/admin/ReviewersAdmin';
@@ -71,7 +71,8 @@ export default function App() {
         <Route path="journals" element={<JournalsAdmin />} />
         <Route path="journals/:id" element={<JournalManagePage />} />
         <Route path="journal-sidebar" element={<JournalSidebarAdmin />} />
-        <Route path="volumes" element={<JournalVolumesAdmin />} />
+        <Route path="volumes" element={<Navigate to="/admin/archives" replace />} />
+        <Route path="archives" element={<ArchivesAdmin />} />
         <Route path="articles" element={<ArticlesAdmin />} />
         <Route path="submissions" element={<SubmissionsAdmin />} />
         <Route path="reviewers" element={<ReviewersAdmin />} />

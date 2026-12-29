@@ -42,7 +42,7 @@ export default function ArticlesAdmin() {
   const openNew = () => { setEditing(null); setForm(empty); setAuthors([{ name:'', affiliation:'', is_corresponding:false, email:'' }]); setPdf(null); setVolumes([]); setIssues([]); setOpen(true); };
   const edit = async (a) => {
     setEditing(a);
-    setForm({ ...empty, ...a, journal_id: a.journal_id || '', volume_id: a.volume_id || '', issue_id: a.issue_id || '', received_date: a.received_date?.slice(0,10)||'', accepted_date: a.accepted_date?.slice(0,10)||'', published_date: a.published_date?.slice(0,10)||'' });
+    setForm({ ...empty, ...a, journal_id: a.journal_id || '', volume_id: a.volume_id || '', issue_id: a.issue_id || '', received_date: a.received_date?.slice(0,10)||'', revised_date: a.revised_date?.slice(0,10)||'', accepted_date: a.accepted_date?.slice(0,10)||'', published_date: a.published_date?.slice(0,10)||'' });
     setAuthors(a.authors?.length ? a.authors.map(x=>({name:x.name||'', affiliation:x.affiliation||'', is_corresponding:!!x.is_corresponding, email:x.email||''})) : [{ name:'', affiliation:'', is_corresponding:false, email:'' }]);
     setPdf(null);
     await loadVolumesIssues(a.journal_id);
@@ -55,7 +55,10 @@ export default function ArticlesAdmin() {
     e.preventDefault();
     try {
       const fd = new FormData();
-      Object.entries(form).forEach(([k,v]) => fd.append(k, v ?? ''));
+      Object.entries(form).forEach(([k,v]) => {
+        if (k === 'authors' || v === null || typeof v === 'object') return;
+        fd.append(k, v ?? '');
+      });
       fd.append('authors', JSON.stringify(authors.filter(a=>a.name.trim())));
       if (pdf) fd.append('pdf_file', pdf);
       if (editing) await api.put(`/admin/articles/${editing.id}`, fd, { headers: { 'Content-Type':'multipart/form-data' } });
@@ -134,7 +137,7 @@ export default function ArticlesAdmin() {
             </div>
             <div>
               <label className="admin-label">Issue</label>
-              <select className="admin-input" value={form.issue_id} onChange={e=>set('issue_id', e.target.value)}>
+              <select className="admin-input" value={form.issue_id} onChange={e=>{ const iid = e.target.value; const iss = issues.find(i => String(i.id) === String(iid)); setForm(f => ({ ...f, issue_id: iid, volume_id: iss ? String(iss.volume_id) : f.volume_id })); }}>
                 <option value="">Select issue</option>
                 {issues.filter(i => !form.volume_id || String(i.volume_id) === String(form.volume_id)).map(i => <option key={i.id} value={i.id}>Issue {i.issue_number} (Vol {i.volume_number})</option>)}
               </select>

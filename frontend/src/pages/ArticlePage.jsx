@@ -4,6 +4,8 @@ import { Calendar, Download, ArrowLeft, FileText, Tag } from 'lucide-react';
 import api, { assetUrl } from '../api/client';
 import Seo from '../components/Seo';
 import Loading from '../components/ui/Loading';
+import SafeHtml from '../components/SafeHtml';
+import { formatArchiveDate, resolveDoiUrl } from '../utils/archiveFormat';
 
 export default function ArticlePage() {
   const { slug, articleSlug } = useParams();
@@ -34,16 +36,22 @@ export default function ArticlePage() {
     return <div className="container-page py-20 text-center"><h1 className="text-2xl font-bold">Article not found</h1><p className="text-gray-600 mt-2">{error}</p><Link to={`/journals/${slug}`} className="btn-primary mt-6">Back to Journal</Link></div>;
   }
 
-  const doiUrl = article.doi ? (article.doi.startsWith('http') ? article.doi : `https://doi.org/${article.doi}`) : null;
+  const doiUrl = article.doi || article.doi_url ? resolveDoiUrl(article) : null;
+  const archivesBackUrl = `/journals/${article.journal_slug || slug}/page/archives${article.volume_id ? `?volume=${article.volume_id}${article.issue_id ? `&issue=${article.issue_id}` : ''}` : ''}`;
 
   return (
     <div>
       <Seo title={article.title} description={(article.abstract || '').replace(/<[^>]+>/g, '').slice(0, 160)} />
       <section className="bg-brand-50/60 border-b border-brand-100 py-10">
         <div className="container-page">
-          <Link to={`/journals/${article.journal_slug || slug}`} className="inline-flex items-center gap-2 text-sm text-brand-600 font-medium hover:text-brand-700 mb-4">
-            <ArrowLeft size={16} /> Back to {article.journal_name || 'Journal'}
-          </Link>
+          <div className="flex flex-wrap items-center gap-4 mb-4">
+            <Link to={`/journals/${article.journal_slug || slug}`} className="inline-flex items-center gap-2 text-sm text-brand-600 font-medium hover:text-brand-700">
+              <ArrowLeft size={16} /> Back to {article.journal_name || 'Journal'}
+            </Link>
+            <Link to={archivesBackUrl} className="text-sm text-brand-600 font-medium hover:text-brand-700 hover:underline">
+              Back to Archives
+            </Link>
+          </div>
           <div className="flex flex-wrap gap-3 mb-4">
             <span className="inline-flex px-3 py-1 rounded-full bg-brand-500 text-white text-xs font-semibold">{article.article_type || 'Research Article'}</span>
             <span className="inline-flex px-3 py-1 rounded-full bg-white border border-gray-200 text-gray-700 text-xs font-semibold">{article.journal_name}</span>
@@ -69,12 +77,13 @@ export default function ArticlePage() {
               <h2 className="text-xl font-bold text-gray-900 mb-4">Article Information</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 {article.volume_number && <div><span className="text-gray-500 block">Volume</span><span className="font-medium text-gray-900">{article.volume_number}{article.volume_year ? ` (${article.volume_year})` : ''}</span></div>}
-                {article.issue_number && <div><span className="text-gray-500 block">Issue</span><span className="font-medium text-gray-900">{article.issue_number}</span></div>}
+                {article.issue_number && <div><span className="text-gray-500 block">Issue</span><span className="font-medium text-gray-900">{article.issue_number}{article.issue_period ? ` (${article.issue_period})` : ''}</span></div>}
                 {article.pages && <div><span className="text-gray-500 block">Pages</span><span className="font-medium text-gray-900">{article.pages}</span></div>}
-                {doiUrl && <div><span className="text-gray-500 block">DOI</span><a href={doiUrl} target="_blank" rel="noreferrer" className="font-medium text-brand-600 hover:underline break-all">{article.doi}</a></div>}
-                {article.received_date && <div><span className="text-gray-500 block">Received</span><span className="font-medium text-gray-900">{new Date(article.received_date).toLocaleDateString()}</span></div>}
-                {article.accepted_date && <div><span className="text-gray-500 block">Accepted</span><span className="font-medium text-gray-900">{new Date(article.accepted_date).toLocaleDateString()}</span></div>}
-                {article.published_date && <div><span className="text-gray-500 block">Published</span><span className="font-medium text-gray-900">{new Date(article.published_date).toLocaleDateString()}</span></div>}
+                {doiUrl && <div><span className="text-gray-500 block">DOI</span><a href={doiUrl} target="_blank" rel="noreferrer" className="font-medium text-brand-600 hover:underline break-all">{article.doi || doiUrl}</a></div>}
+                {article.received_date && <div><span className="text-gray-500 block">Received</span><span className="font-medium text-gray-900">{formatArchiveDate(article.received_date)}</span></div>}
+                {article.revised_date && <div><span className="text-gray-500 block">Revised</span><span className="font-medium text-gray-900">{formatArchiveDate(article.revised_date)}</span></div>}
+                {article.accepted_date && <div><span className="text-gray-500 block">Accepted</span><span className="font-medium text-gray-900">{formatArchiveDate(article.accepted_date)}</span></div>}
+                {article.published_date && <div><span className="text-gray-500 block">Published</span><span className="font-medium text-gray-900">{formatArchiveDate(article.published_date)}</span></div>}
               </div>
             </div>
 
@@ -98,8 +107,15 @@ export default function ArticlePage() {
               </div>
             )}
 
+            {article.content && (
+              <div className="mt-8 pt-8 border-t border-gray-200">
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">Full Article</h2>
+                <SafeHtml html={article.content} className="prose-content text-gray-700 leading-8" />
+              </div>
+            )}
+
             <div className="mt-8 flex flex-wrap gap-4">
-              {article.pdf_path && (
+              {article.pdf_path && (Number(article.allow_export) === 1 || allowExport) && (
                 <a href={assetUrl(article.pdf_path)} target="_blank" rel="noreferrer" className="btn-primary">
                   <Download size={18} /> Download PDF
                 </a>

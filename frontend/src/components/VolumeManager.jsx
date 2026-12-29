@@ -170,7 +170,7 @@ export default function VolumeManager({ journalId, onChanged }) {
                 value={form.volume_number}
                 onChange={(e) => {
                   const volume_number = e.target.value;
-                  set((f) => ({ ...f, volume_number, display_name: f.display_name ? f.display_name : defaultDisplayName(volume_number, f.year) }));
+                  setForm((f) => ({ ...f, volume_number, display_name: f.display_name ? f.display_name : defaultDisplayName(volume_number, f.year) }));
                 }}
                 required
               />
@@ -182,7 +182,7 @@ export default function VolumeManager({ journalId, onChanged }) {
                 value={form.year}
                 onChange={(e) => {
                   const year = e.target.value;
-                  set((f) => ({ ...f, year, display_name: f.display_name ? f.display_name : defaultDisplayName(f.volume_number, year) }));
+                  setForm((f) => ({ ...f, year, display_name: f.display_name ? f.display_name : defaultDisplayName(f.volume_number, year) }));
                 }}
               >
                 <option value="">Select year</option>

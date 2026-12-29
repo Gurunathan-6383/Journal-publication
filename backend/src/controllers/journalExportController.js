@@ -394,7 +394,7 @@ exports.exportArticlePdf = asyncHandler(async (req, res) => {
   const idOrSlug = req.params.id;
   const isNumeric = /^\d+$/.test(String(idOrSlug));
   const articles = await query(
-    `SELECT a.*, j.name AS journal_name, j.short_name AS journal_short_name, j.issn_print, j.issn_online,
+    `SELECT a.*, j.name AS journal_name, j.issn_print, j.issn_online,
             v.volume_number, v.year AS volume_year, i.issue_number, i.title AS issue_title
      FROM articles a
      JOIN journals j ON j.id = a.journal_id
@@ -414,7 +414,7 @@ exports.exportArticlePdf = asyncHandler(async (req, res) => {
     "SELECT setting_value FROM website_settings WHERE setting_key = 'allow_export' LIMIT 1"
   );
   const globalAllowExport = settingRows.length > 0 && (settingRows[0].setting_value === 'true' || settingRows[0].setting_value === '1');
-  if (!globalAllowExport) {
+  if (!globalAllowExport && !article.allow_export) {
     throw new AppError('Export is disabled.', 403);
   }
 

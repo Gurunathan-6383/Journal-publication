@@ -12,6 +12,7 @@ const { ensureJournalInfoColumns } = require('./src/utils/ensureJournalSchema');
 const { ensureTrackSubmissionMenu } = require('./src/utils/ensureTrackSubmissionMenu');
 const { ensureAboutContentRichText } = require('./src/utils/ensureAboutContent');
 const { ensurePlainTextEmails } = require('./src/utils/ensurePlainTextEmails');
+const { ensureArchiveSchema } = require('./src/utils/ensureArchiveSchema');
 
 const PORT = process.env.PORT || 5000;
 
@@ -59,6 +60,11 @@ async function start() {
       await ensurePlainTextEmails();
     } catch (err) {
       console.error('Plain-text email cleanup auto-migration failed (non-fatal):', err.message);
+    }
+    try {
+      await ensureArchiveSchema();
+    } catch (err) {
+      console.error('Archive schema auto-migration failed (non-fatal):', err.message);
     }
   }
 

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-
 const GUIDELINES_SLUGS = new Set(['author-guidelines', 'reviewer-guidelines', 'editor-guidelines']);
 const POLICIES_SLUGS = new Set([
   'ethical-principles-and-publication-policy',
@@ -9,25 +8,20 @@ const POLICIES_SLUGS = new Set([
   'open-access-policy',
   'plagiarism-policy',
 ]);
-
 export default function JournalSidebar({ journal, menu = [] }) {
   const location = useLocation();
   const base = `/journals/${journal.slug}`;
-
   const items = (menu || [])
     .filter((m) => m.is_active === 1 || m.is_active === true)
     .filter((m) => m.show_in_sidebar === 1 || m.show_in_sidebar === true)
     .filter((m) => !m.status || m.status === 'published')
     .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-
   const resolveHref = (item) => {
-    // Built-in special routing first (avoids hardcoded localhost/broken absolute URLs on live)
     if (item.slug === 'submit-article' || item.slug === 'article-submission') return `/article-submission?journal=${journal.id}`;
     if (item.slug === 'join-as-editor') return '/join-us';
     if (item.slug === 'journal-home') return base;
     if (item.menu_type === 'link' && item.link_url) {
       const url = item.link_url.trim();
-      // Normalize hardcoded localhost/absolute links for known internal routes
       const submitMatch = url.match(/^(?:https?:\/\/[^/]+)?\/(submit-article|article-submission)(\?.*)?$/i);
       if (submitMatch) return `/article-submission${submitMatch[2] || `?journal=${journal.id}`}`;
       const joinMatch = url.match(/^(?:https?:\/\/[^/]+)?\/join-(as-editor|us)\/?(\?.*)?$/i);
@@ -36,13 +30,11 @@ export default function JournalSidebar({ journal, menu = [] }) {
     }
     return `${base}/page/${item.slug}`;
   };
-
   const isActive = (item) => {
     const href = resolveHref(item);
     if (href === base) return location.pathname === base;
     return location.pathname === href || location.pathname.startsWith(href + '?');
   };
-
   const guidelineChildren = items.filter((m) => GUIDELINES_SLUGS.has(m.slug));
   const policyChildren = (() => {
     const list = items.filter((m) => POLICIES_SLUGS.has(m.slug));
@@ -53,16 +45,13 @@ export default function JournalSidebar({ journal, menu = [] }) {
     }
     return list;
   })();
-
   const [openGroups, setOpenGroups] = useState(() => ({
     guidelines: guidelineChildren.some((m) => isActive(m)),
     policies: policyChildren.some((m) => isActive(m)),
   }));
-
   const toggleGroup = (key) => {
     setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
   };
-
   const entries = [];
   let addedGuidelines = false;
   let addedPolicies = false;
@@ -83,7 +72,6 @@ export default function JournalSidebar({ journal, menu = [] }) {
     }
     entries.push({ type: 'item', item });
   }
-
   return (
     <aside className="bg-white border border-gray-200 rounded-xl shadow-sm sticky top-24 overflow-hidden">
       <div className="bg-[#0B1F3A] text-white px-5 py-4 rounded-t-xl">
@@ -143,7 +131,6 @@ export default function JournalSidebar({ journal, menu = [] }) {
                   </li>
                 );
               }
-
               const { item } = entry;
               const href = resolveHref(item);
               const active = isActive(item);

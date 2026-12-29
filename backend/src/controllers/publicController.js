@@ -4,6 +4,7 @@ const AppError = require('../utils/AppError');
 const { sendMail } = require('../utils/mailer');
 const { ensureJournalInfoColumns } = require('../utils/ensureJournalSchema');
 const { ensureVolumeColumns } = require('../utils/ensureVolumeSchema');
+const { ensureArchiveSchema } = require('../utils/ensureArchiveSchema');
 const { stripEmailLinks } = require('../utils/sanitizeHtml');
 
 function parseJSON(val, fallback) {
@@ -76,6 +77,7 @@ exports.listJournals = asyncHandler(async (req, res) => {
 
 exports.getJournalBySlug = asyncHandler(async (req, res) => {
   await ensureJournalInfoColumns();
+  await ensureArchiveSchema();
   const { slug } = req.params;
   let rows = await query('SELECT * FROM journals WHERE slug = ? AND is_active = 1 LIMIT 1', [slug]);
   if (!rows.length && (slug === 'ijctm' || slug === 'default')) {
@@ -96,15 +98,27 @@ exports.getJournalBySlug = asyncHandler(async (req, res) => {
     [journal.id]
   );
   const issues = await query(
-    'SELECT * FROM issues WHERE journal_id = ? AND is_published = 1 ORDER BY sort_order DESC, publish_date DESC, id DESC',
+    `SELECT i.* FROM issues i
+     INNER JOIN volumes v ON v.id = i.volume_id AND v.is_published = 1
+     WHERE i.journal_id = ? AND i.is_published = 1
+     ORDER BY i.sort_order ASC, i.publish_date DESC, i.id DESC`,
     [journal.id]
   );
   const articles = await query(
-    `SELECT a.id, a.title, a.slug, a.article_type, a.abstract, a.keywords, a.doi, a.pages, a.received_date, a.accepted_date, a.published_date,
-            a.pdf_path, a.volume_id, a.issue_id, a.status
+    `SELECT a.id, a.title, a.slug, a.article_type, a.abstract, a.keywords, a.doi, a.doi_url, a.pages,
+            a.received_date, a.revised_date, a.accepted_date, a.published_date, a.created_at, a.sort_order,
+            a.pdf_path, a.allow_export, a.volume_id, a.issue_id, a.status, a.journal_id,
+            j.name AS journal_name, j.slug AS journal_slug,
+            v.volume_number, v.year AS volume_year, v.display_name AS volume_display_name,
+            i.issue_number, i.title AS issue_title, i.period AS issue_period, i.year AS issue_year
      FROM articles a
+     JOIN journals j ON j.id = a.journal_id
+     LEFT JOIN volumes v ON v.id = a.volume_id
+     LEFT JOIN issues i ON i.id = a.issue_id
      WHERE a.journal_id = ? AND a.status = 'published'
-     ORDER BY COALESCE(a.published_date, a.created_at) DESC, a.id DESC`,
+       AND (v.id IS NULL OR v.is_published = 1)
+       AND (i.id IS NULL OR i.is_published = 1)
+     ORDER BY a.sort_order ASC, COALESCE(a.published_date, a.created_at) DESC, a.id DESC`,
     [journal.id]
   );
   for (const art of articles) {
@@ -117,7 +131,14 @@ exports.getJournalBySlug = asyncHandler(async (req, res) => {
     ...m,
     email: m.email ? stripEmailLinks(String(m.email)).replace(/<[^>]*>/g, '').trim() : m.email,
   }));
-  const latestArticles = articles.slice(0, 10);
+  const latestArticles = [...articles]
+    .sort((a, b) => {
+      const da = String(a.published_date || a.created_at || '').slice(0, 10);
+      const db = String(b.published_date || b.created_at || '').slice(0, 10);
+      if (da !== db) return db.localeCompare(da);
+      return Number(b.id) - Number(a.id);
+    })
+    .slice(0, 10);
   res.json({ success: true, journal, menu, volumes, issues, articles, latestArticles, editorialBoard });
 });
 
@@ -185,6 +206,7 @@ function volumeLabel(v) {
 
 exports.getVolumeArchive = asyncHandler(async (req, res) => {
   await ensureVolumeColumns();
+  await ensureArchiveSchema();
   const { slug, volumeId } = req.params;
   let jRows = await query('SELECT id, name, slug FROM journals WHERE slug = ? AND is_active = 1 LIMIT 1', [slug]);
   if (!jRows.length && (slug === 'ijctm' || slug === 'default')) {
@@ -205,16 +227,20 @@ exports.getVolumeArchive = asyncHandler(async (req, res) => {
     [journal.id, volume.id]
   );
   const articles = await query(
-    `SELECT a.id, a.title, a.slug, a.article_type, a.abstract, a.keywords, a.doi, a.pages, a.published_date,
-            a.pdf_path, a.volume_id, a.issue_id, a.status, i.issue_number, i.title AS issue_title
+    `SELECT a.id, a.title, a.slug, a.article_type, a.abstract, a.keywords, a.doi, a.doi_url, a.pages,
+            a.received_date, a.revised_date, a.accepted_date, a.published_date, a.created_at, a.sort_order,
+            a.pdf_path, a.allow_export, a.volume_id, a.issue_id, a.status, a.journal_id,
+            j.name AS journal_name, j.slug AS journal_slug,
+            v.volume_number, v.year AS volume_year, v.display_name AS volume_display_name,
+            i.issue_number, i.title AS issue_title, i.period AS issue_period, i.year AS issue_year
      FROM articles a
+     JOIN journals j ON j.id = a.journal_id
+     LEFT JOIN volumes v ON v.id = a.volume_id
      LEFT JOIN issues i ON i.id = a.issue_id
-     WHERE a.journal_id = ? AND a.volume_id = ? AND a.status = 'published'
-     ORDER BY COALESCE(a.published_date, a.created_at) DESC, a.id DESC`,
+     WHERE a.journal_id = ? AND a.volume_id = ? AND a.status = 'published' AND (i.id IS NULL OR i.is_published = 1)
+     ORDER BY a.sort_order ASC, COALESCE(a.published_date, a.created_at) ASC, a.id ASC`,
     [journal.id, volume.id]
   );
-  // Empty volumes are hidden from the public Archives page and direct links too.
-  if (!articles.length) throw new AppError('Volume not found.', 404);
   for (const art of articles) {
     art.authors = await query('SELECT name, affiliation, is_corresponding, email FROM article_authors WHERE article_id = ? ORDER BY sort_order ASC, id ASC', [art.id]);
   }
@@ -222,39 +248,51 @@ exports.getVolumeArchive = asyncHandler(async (req, res) => {
 });
 
 exports.getArticleBySlug = asyncHandler(async (req, res) => {
+  await ensureArchiveSchema();
   const { slug } = req.params;
   const rows = await query(
     `SELECT a.*, j.name AS journal_name, j.slug AS journal_slug, j.issn_print, j.issn_online,
-            v.volume_number, v.year AS volume_year, i.issue_number, i.title AS issue_title
+            v.volume_number, v.year AS volume_year, i.issue_number, i.title AS issue_title, i.period AS issue_period, i.year AS issue_year
      FROM articles a
      JOIN journals j ON j.id = a.journal_id
      LEFT JOIN volumes v ON v.id = a.volume_id
      LEFT JOIN issues i ON i.id = a.issue_id
-     WHERE a.slug = ? AND a.status = 'published' LIMIT 1`,
+     WHERE a.slug = ? AND a.status = 'published' AND j.is_active = 1
+       AND (v.id IS NULL OR v.is_published = 1)
+       AND (i.id IS NULL OR i.is_published = 1)
+     LIMIT 1`,
     [slug]
   );
-  if (!rows.length) {
-    // fallback: try by id
+  if (!rows.length && /^\d+$/.test(String(slug))) {
+    // fallback: try by numeric id
     const byId = await query(
       `SELECT a.*, j.name AS journal_name, j.slug AS journal_slug, j.issn_print, j.issn_online,
-              v.volume_number, v.year AS volume_year, i.issue_number, i.title AS issue_title
+              v.volume_number, v.year AS volume_year, i.issue_number, i.title AS issue_title, i.period AS issue_period, i.year AS issue_year
        FROM articles a
        JOIN journals j ON j.id = a.journal_id
        LEFT JOIN volumes v ON v.id = a.volume_id
        LEFT JOIN issues i ON i.id = a.issue_id
-       WHERE a.id = ? AND a.status = 'published' LIMIT 1`,
+       WHERE a.id = ? AND a.status = 'published' AND j.is_active = 1
+         AND (v.id IS NULL OR v.is_published = 1)
+         AND (i.id IS NULL OR i.is_published = 1)
+       LIMIT 1`,
       [slug]
     );
-    if (!byId.length) throw new AppError('Article not found.', 404);
-    rows.push(byId[0]);
+    if (byId.length) rows.push(byId[0]);
   }
+  if (!rows.length) throw new AppError('Article not found.', 404);
   const article = rows[0];
   article.authors = await query('SELECT * FROM article_authors WHERE article_id = ? ORDER BY sort_order ASC, id ASC', [article.id]);
   await query('UPDATE articles SET views = views + 1 WHERE id = ?', [article.id]);
   const related = await query(
     `SELECT a.id, a.title, a.slug, a.article_type, a.published_date, j.slug AS journal_slug
-     FROM articles a JOIN journals j ON j.id = a.journal_id
-     WHERE a.journal_id = ? AND a.id != ? AND a.status = 'published'
+     FROM articles a
+     JOIN journals j ON j.id = a.journal_id
+     LEFT JOIN volumes v ON v.id = a.volume_id
+     LEFT JOIN issues i ON i.id = a.issue_id
+     WHERE a.journal_id = ? AND a.id != ? AND a.status = 'published' AND j.is_active = 1
+       AND (v.id IS NULL OR v.is_published = 1)
+       AND (i.id IS NULL OR i.is_published = 1)
      ORDER BY COALESCE(a.published_date, a.created_at) DESC LIMIT 5`,
     [article.journal_id, article.id]
   );

@@ -5,6 +5,7 @@ const { makeSlug } = require('../utils/slug');
 const { toPublicPath } = require('../middleware/upload');
 const { ensureJournalInfoColumns } = require('../utils/ensureJournalSchema');
 const { ensureVolumeColumns } = require('../utils/ensureVolumeSchema');
+const { ensureArchiveSchema } = require('../utils/ensureArchiveSchema');
 const { sanitizeHtml, stripEmailLinks, plainTextToHtml } = require('../utils/sanitizeHtml');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -351,46 +352,136 @@ exports.deleteBoardMember = asyncHandler(async (req, res) => {
 });
 
 /* ---------- Volumes & Issues ---------- */
+function toBool01(value, fallback = 1) {
+  if (value === undefined || value === null || value === '') return fallback;
+  if (typeof value === 'boolean') return value ? 1 : 0;
+  if (typeof value === 'number') return value ? 1 : 0;
+  const s = String(value).trim().toLowerCase();
+  if (['0', 'false', 'no', 'off', 'draft'].includes(s)) return 0;
+  if (['1', 'true', 'yes', 'on', 'published'].includes(s)) return 1;
+  return fallback;
+}
+
+function cleanIntOrNull(value, fallback = null) {
+  if (value === undefined) return fallback;
+  if (value === null || String(value).trim() === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.trunc(n) : fallback;
+}
+
+function cleanDateOrNull(value, fallback = null) {
+  if (value === undefined) return fallback;
+  if (value === null || String(value).trim() === '') return null;
+  return String(value).slice(0, 10);
+}
+
+function defaultVolumeLabel(number, year) {
+  return `Volume ${number}${year ? ` (${year})` : ''}`;
+}
+
+async function assertUniqueVolume(journalId, volumeNumber, excludeId = null) {
+  const numStr = String(volumeNumber ?? '').trim();
+  let sql = 'SELECT id FROM volumes WHERE journal_id = ? AND TRIM(volume_number) = ?';
+  const params = [journalId, numStr];
+  if (/^\d+$/.test(numStr)) {
+    sql = 'SELECT id FROM volumes WHERE journal_id = ? AND (TRIM(volume_number) = ? OR CAST(volume_number AS UNSIGNED) = ?)';
+    params.push(Number(numStr));
+  }
+  if (excludeId) { sql += ' AND id != ?'; params.push(excludeId); }
+  sql += ' LIMIT 1';
+  const dup = await query(sql, params);
+  if (dup.length) throw new AppError(`Volume ${numStr} already exists for this journal. Edit the existing volume instead.`, 409);
+}
+
+async function assertUniqueIssue(volumeId, issueNumber, excludeId = null) {
+  const numStr = String(issueNumber ?? '').trim();
+  let sql = 'SELECT id FROM issues WHERE volume_id = ? AND TRIM(issue_number) = ?';
+  const params = [volumeId, numStr];
+  if (/^\d+$/.test(numStr)) {
+    sql = 'SELECT id FROM issues WHERE volume_id = ? AND (TRIM(issue_number) = ? OR CAST(issue_number AS UNSIGNED) = ?)';
+    params.push(Number(numStr));
+  }
+  if (excludeId) { sql += ' AND id != ?'; params.push(excludeId); }
+  sql += ' LIMIT 1';
+  const dup = await query(sql, params);
+  if (dup.length) throw new AppError(`Issue ${numStr} already exists in this volume. Edit the existing issue instead.`, 409);
+}
+
+function cleanPeriod(b, existing = null) {
+  if (b.period === undefined && b.custom_period === undefined) return existing ? existing.period : null;
+  const raw = b.period === 'Custom' || b.period === '__custom__' ? b.custom_period : b.period;
+  return raw !== undefined && raw !== null && String(raw).trim() !== '' ? String(raw).trim() : null;
+}
+
 exports.listVolumes = asyncHandler(async (req, res) => {
   await ensureVolumeColumns();
-  const rows = await query('SELECT * FROM volumes WHERE journal_id = ? ORDER BY sort_order ASC, year DESC, CAST(volume_number AS UNSIGNED) DESC, id DESC', [req.params.journalId]);
+  await ensureArchiveSchema();
+  const rows = await query(
+    `SELECT v.*,
+            (SELECT COUNT(*) FROM issues i WHERE i.volume_id = v.id) AS issue_count,
+            (SELECT COUNT(*) FROM articles a WHERE a.volume_id = v.id) AS article_count
+     FROM volumes v WHERE v.journal_id = ?
+     ORDER BY sort_order ASC, year DESC, CAST(volume_number AS UNSIGNED) DESC, id DESC`,
+    [req.params.journalId]
+  );
   res.json({ success: true, volumes: rows });
 });
+
 exports.createVolume = asyncHandler(async (req, res) => {
   await ensureVolumeColumns();
+  await ensureArchiveSchema();
   const b = req.body;
-  if (!b.volume_number) throw new AppError('Volume number is required.', 400);
+  const volumeNumber = String(b.volume_number ?? '').trim();
+  if (!volumeNumber) throw new AppError('Volume number is required.', 400);
+  await assertUniqueVolume(req.params.journalId, volumeNumber);
+  const year = cleanIntOrNull(b.year, null);
   const cover = req.file ? toPublicPath(req.file) : (b.cover_image || null);
-  const displayName = b.display_name || `Volume ${b.volume_number}${b.year ? ` (${b.year})` : ''}`;
+  const displayName = b.display_name && String(b.display_name).trim()
+    ? String(b.display_name).trim()
+    : defaultVolumeLabel(volumeNumber, year);
+  const sortOrder = b.sort_order !== undefined && b.sort_order !== '' ? Number(b.sort_order) || 0 : 0;
   const result = await query(
     `INSERT INTO volumes (journal_id, volume_number, year, display_name, title, cover_image, description, is_published, sort_order)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [req.params.journalId, b.volume_number, b.year || null, displayName, b.title || null, cover, b.description || null, b.is_published === 0 || b.is_published === false ? 0 : 1, Number(b.sort_order || 0)]
+    [req.params.journalId, volumeNumber, year, displayName, b.title ? String(b.title).trim() : null, cover, b.description || null, toBool01(b.is_published, 1), sortOrder]
   );
   const rows = await query('SELECT * FROM volumes WHERE id=?', [result.insertId]);
   res.status(201).json({ success: true, volume: rows[0] });
 });
+
 exports.updateVolume = asyncHandler(async (req, res) => {
   await ensureVolumeColumns();
+  await ensureArchiveSchema();
   const { journalId, volumeId } = req.params;
   const existing = await query('SELECT * FROM volumes WHERE id=? AND journal_id=? LIMIT 1', [volumeId, journalId]);
   if (!existing.length) throw new AppError('Volume not found.', 404);
+  const old = existing[0];
   const b = req.body;
-  const cover = req.file ? toPublicPath(req.file) : (b.cover_image ?? existing[0].cover_image);
-  const nextNumber = b.volume_number ?? existing[0].volume_number;
-  const nextYear = b.year ?? existing[0].year;
+  const nextNumber = b.volume_number !== undefined ? String(b.volume_number).trim() : String(old.volume_number);
+  if (!nextNumber) throw new AppError('Volume number is required.', 400);
+  const nextYear = b.year !== undefined ? cleanIntOrNull(b.year, null) : old.year;
+  await assertUniqueVolume(journalId, nextNumber, volumeId);
+
+  const cover = req.file ? toPublicPath(req.file) : (b.cover_image !== undefined ? (b.cover_image || null) : old.cover_image);
+  const numberOrYearChanged = nextNumber !== String(old.volume_number) || String(nextYear ?? '') !== String(old.year ?? '');
   const nextDisplayName = b.display_name !== undefined
-    ? (b.display_name || `Volume ${nextNumber}${nextYear ? ` (${nextYear})` : ''}`)
-    : (existing[0].display_name || `Volume ${nextNumber}${nextYear ? ` (${nextYear})` : ''}`);
+    ? (String(b.display_name).trim() || defaultVolumeLabel(nextNumber, nextYear))
+    : (numberOrYearChanged ? defaultVolumeLabel(nextNumber, nextYear) : (old.display_name || defaultVolumeLabel(nextNumber, nextYear)));
+  const nextPublished = b.is_published !== undefined ? toBool01(b.is_published, old.is_published) : Number(old.is_published);
+  const nextSortOrder = b.sort_order !== undefined && b.sort_order !== '' ? Number(b.sort_order) || 0 : old.sort_order;
+  const nextTitle = b.title !== undefined ? (String(b.title).trim() || null) : old.title;
+
   await query(
     `UPDATE volumes SET volume_number=?, year=?, display_name=?, title=?, cover_image=?, description=?, is_published=?, sort_order=? WHERE id=? AND journal_id=?`,
-    [nextNumber, nextYear, nextDisplayName, b.title ?? existing[0].title, cover, b.description ?? existing[0].description, b.is_published ?? existing[0].is_published, b.sort_order ?? existing[0].sort_order, volumeId, journalId]
+    [nextNumber, nextYear, nextDisplayName, nextTitle, cover, b.description !== undefined ? (b.description || null) : old.description, nextPublished, nextSortOrder, volumeId, journalId]
   );
   const rows = await query('SELECT * FROM volumes WHERE id=?', [volumeId]);
   res.json({ success: true, volume: rows[0] });
 });
+
 exports.reorderVolumes = asyncHandler(async (req, res) => {
   await ensureVolumeColumns();
+  await ensureArchiveSchema();
   const { journalId } = req.params;
   const { items, order } = req.body || {};
   if (Array.isArray(items)) {
@@ -406,41 +497,130 @@ exports.reorderVolumes = asyncHandler(async (req, res) => {
   const rows = await query('SELECT * FROM volumes WHERE journal_id = ? ORDER BY sort_order ASC, year DESC, CAST(volume_number AS UNSIGNED) DESC, id DESC', [journalId]);
   res.json({ success: true, volumes: rows });
 });
+
 exports.deleteVolume = asyncHandler(async (req, res) => {
-  await query('DELETE FROM volumes WHERE id=? AND journal_id=?', [req.params.volumeId, req.params.journalId]);
-  res.json({ success: true, message: 'Volume deleted.' });
+  const { journalId, volumeId } = req.params;
+  // Preserve all article records: unlink articles from the volume/issues before deleting.
+  await query('UPDATE articles SET issue_id = NULL WHERE issue_id IN (SELECT id FROM issues WHERE volume_id = ? AND journal_id = ?)', [volumeId, journalId]);
+  await query('UPDATE articles SET volume_id = NULL WHERE volume_id = ? AND journal_id = ?', [volumeId, journalId]);
+  await query('DELETE FROM issues WHERE volume_id=? AND journal_id=?', [volumeId, journalId]);
+  await query('DELETE FROM volumes WHERE id=? AND journal_id=?', [volumeId, journalId]);
+  res.json({ success: true, message: 'Volume deleted. Existing articles were preserved.' });
 });
 
 exports.listIssues = asyncHandler(async (req, res) => {
+  await ensureArchiveSchema();
   const { journalId, volumeId } = req.params;
-  const rows = await query('SELECT * FROM issues WHERE journal_id=? AND volume_id=? ORDER BY sort_order DESC, publish_date DESC, id DESC', [journalId, volumeId]);
+  const rows = await query(
+    `SELECT i.*,
+            (SELECT COUNT(*) FROM articles a WHERE a.issue_id = i.id) AS article_count
+     FROM issues i WHERE i.journal_id=? AND i.volume_id=?
+     ORDER BY i.sort_order ASC, i.publish_date DESC, i.id DESC`,
+    [journalId, volumeId]
+  );
   res.json({ success: true, issues: rows });
 });
+
+exports.listAllIssues = asyncHandler(async (req, res) => {
+  await ensureArchiveSchema();
+  const { journalId } = req.params;
+  const params = [journalId];
+  let where = 'i.journal_id = ?';
+  if (req.query.volume_id) { where += ' AND i.volume_id = ?'; params.push(req.query.volume_id); }
+  const rows = await query(
+    `SELECT i.*, v.volume_number, v.year AS volume_year, v.display_name AS volume_display_name,
+            (SELECT COUNT(*) FROM articles a WHERE a.issue_id = i.id) AS article_count
+     FROM issues i
+     LEFT JOIN volumes v ON v.id = i.volume_id
+     WHERE ${where}
+     ORDER BY v.sort_order ASC, v.year DESC, CAST(v.volume_number AS UNSIGNED) DESC, i.sort_order ASC, CAST(i.issue_number AS UNSIGNED) ASC, i.id ASC`,
+    params
+  );
+  res.json({ success: true, issues: rows });
+});
+
+exports.reorderIssues = asyncHandler(async (req, res) => {
+  await ensureArchiveSchema();
+  const { journalId } = req.params;
+  const { items, order } = req.body || {};
+  if (Array.isArray(items)) {
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      await query('UPDATE issues SET sort_order = ? WHERE id = ? AND journal_id = ?', [Number(it.sort_order ?? i + 1), it.id, journalId]);
+    }
+  } else if (Array.isArray(order)) {
+    for (let i = 0; i < order.length; i++) {
+      await query('UPDATE issues SET sort_order = ? WHERE id = ? AND journal_id = ?', [i + 1, order[i], journalId]);
+    }
+  }
+  const rows = await query('SELECT * FROM issues WHERE journal_id = ? ORDER BY sort_order ASC, publish_date DESC, id DESC', [journalId]);
+  res.json({ success: true, issues: rows });
+});
+
 exports.createIssue = asyncHandler(async (req, res) => {
+  await ensureArchiveSchema();
   const { journalId, volumeId } = req.params;
   const b = req.body;
-  if (!b.issue_number) throw new AppError('Issue number is required.', 400);
+  const vRows = await query('SELECT * FROM volumes WHERE id = ? AND journal_id = ? LIMIT 1', [volumeId, journalId]);
+  if (!vRows.length) throw new AppError('Selected volume does not belong to this journal.', 400);
+  const volume = vRows[0];
+  const issueNumber = String(b.issue_number ?? '').trim();
+  if (!issueNumber) throw new AppError('Issue number is required.', 400);
+  await assertUniqueIssue(volumeId, issueNumber);
+  const year = b.year !== undefined && b.year !== '' ? cleanIntOrNull(b.year, volume.year) : (volume.year ? Number(volume.year) : null);
+  const sortOrder = b.sort_order !== undefined && b.sort_order !== '' ? Number(b.sort_order) || 0 : 0;
   const result = await query(
-    `INSERT INTO issues (journal_id, volume_id, issue_number, title, publish_date, is_published, sort_order)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [journalId, volumeId, b.issue_number, b.title || null, b.publish_date || null, b.is_published === 0 ? 0 : 1, Number(b.sort_order || 0)]
+    `INSERT INTO issues (journal_id, volume_id, issue_number, title, period, year, publish_date, is_published, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [journalId, volumeId, issueNumber, b.title ? String(b.title).trim() : null, cleanPeriod(b), year, cleanDateOrNull(b.publish_date, null), toBool01(b.is_published, 1), sortOrder]
   );
   const rows = await query('SELECT * FROM issues WHERE id=?', [result.insertId]);
   res.status(201).json({ success: true, issue: rows[0] });
 });
+
 exports.updateIssue = asyncHandler(async (req, res) => {
-  const { journalId, volumeId, issueId } = req.params;
-  const existing = await query('SELECT * FROM issues WHERE id=? AND journal_id=? AND volume_id=? LIMIT 1', [issueId, journalId, volumeId]);
+  await ensureArchiveSchema();
+  const { journalId, issueId } = req.params;
+  const existing = await query('SELECT * FROM issues WHERE id=? AND journal_id=? LIMIT 1', [issueId, journalId]);
   if (!existing.length) throw new AppError('Issue not found.', 404);
+  const old = existing[0];
   const b = req.body;
+
+  const nextVolumeId = b.volume_id !== undefined && b.volume_id !== '' ? Number(b.volume_id) : Number(old.volume_id);
+  if (nextVolumeId !== Number(old.volume_id)) {
+    const targetVol = await query('SELECT id FROM volumes WHERE id = ? AND journal_id = ? LIMIT 1', [nextVolumeId, journalId]);
+    if (!targetVol.length) throw new AppError('Selected volume does not belong to this journal.', 400);
+  }
+
+  const issueNumber = b.issue_number !== undefined ? String(b.issue_number).trim() : String(old.issue_number);
+  if (!issueNumber) throw new AppError('Issue number is required.', 400);
+  await assertUniqueIssue(nextVolumeId, issueNumber, issueId);
+
+  const nextYear = b.year !== undefined ? cleanIntOrNull(b.year, null) : old.year;
+  const nextPublished = b.is_published !== undefined ? toBool01(b.is_published, old.is_published) : Number(old.is_published);
+  const nextSortOrder = b.sort_order !== undefined && b.sort_order !== '' ? Number(b.sort_order) || 0 : old.sort_order;
+
   await query(
-    `UPDATE issues SET issue_number=?, title=?, publish_date=?, is_published=?, sort_order=? WHERE id=?`,
-    [b.issue_number ?? existing[0].issue_number, b.title ?? existing[0].title, b.publish_date || null, b.is_published ?? existing[0].is_published, b.sort_order ?? existing[0].sort_order, issueId]
+    `UPDATE issues SET volume_id=?, issue_number=?, title=?, period=?, year=?, publish_date=?, is_published=?, sort_order=? WHERE id=? AND journal_id=?`,
+    [
+      nextVolumeId, issueNumber,
+      b.title !== undefined ? (String(b.title).trim() || null) : old.title,
+      cleanPeriod(b, old), nextYear,
+      b.publish_date !== undefined ? cleanDateOrNull(b.publish_date, null) : old.publish_date,
+      nextPublished, nextSortOrder, issueId, journalId
+    ]
   );
+  // Keep articles inside the issue linked to the same volume.
+  await query('UPDATE articles SET volume_id = ? WHERE issue_id = ? AND journal_id = ?', [nextVolumeId, issueId, journalId]);
+
   const rows = await query('SELECT * FROM issues WHERE id=?', [issueId]);
   res.json({ success: true, issue: rows[0] });
 });
+
 exports.deleteIssue = asyncHandler(async (req, res) => {
-  await query('DELETE FROM issues WHERE id=? AND journal_id=? AND volume_id=?', [req.params.issueId, req.params.journalId, req.params.volumeId]);
-  res.json({ success: true, message: 'Issue deleted.' });
+  const { journalId, issueId } = req.params;
+  // Preserve articles: unlink them from this issue instead of deleting them.
+  await query('UPDATE articles SET issue_id = NULL WHERE issue_id = ? AND journal_id = ?', [issueId, journalId]);
+  await query('DELETE FROM issues WHERE id=? AND journal_id=?', [issueId, journalId]);
+  res.json({ success: true, message: 'Issue deleted. Existing articles were preserved.' });
 });

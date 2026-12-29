@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard, Menu, Home, BookOpen, List, FileText, Inbox, Users, UserCheck, ClipboardList,
@@ -12,7 +12,7 @@ const nav = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/journals', label: 'Journal Management', icon: BookOpen },
   { to: '/admin/journal-sidebar', label: 'Journal Sidebar Management', icon: List },
-  { to: '/admin/volumes', label: 'Journal Volume Management', icon: Newspaper },
+  { to: '/admin/archives', label: 'Archives Management', icon: Newspaper },
   { to: '/admin/articles', label: 'Articles', icon: FileText },
   { to: '/admin/submissions', label: 'Submissions', icon: Inbox },
   { to: '/admin/reviewers', label: 'Reviewers', icon: Users },
@@ -30,9 +30,44 @@ const NOTIFICATION_META = {
 
 const EMPTY_COUNTS = { submissions: 0, publisherPolicies: 0, contactEnquiries: 0, editorApplications: 0 };
 
+function getAdminPageTitle(pathname) {
+  const titles = {
+    '/admin': 'IJCTM Admin Dashboard',
+    '/admin/dashboard': 'IJCTM Admin Dashboard',
+    '/admin/volumes': 'IJCTM – Archives Management',
+    '/admin/issues': 'IJCTM – Issue Management',
+    '/admin/articles': 'IJCTM – Article Management',
+    '/admin/archives': 'IJCTM – Archives Management',
+    '/admin/journals': 'IJCTM – Journal Management',
+    '/admin/journal-sidebar': 'IJCTM – Journal Sidebar Management',
+    '/admin/submissions': 'IJCTM – Submission Management',
+    '/admin/reviewers': 'IJCTM – Reviewer Management',
+    '/admin/review-assignments': 'IJCTM – Review Assignment Management',
+    '/admin/navigation': 'IJCTM – Navigation Management',
+    '/admin/home': 'IJCTM – Home Management',
+    '/admin/policies': 'IJCTM – Policies Management',
+    '/admin/editor-applications': 'IJCTM – Editor Applications',
+    '/admin/contact': 'IJCTM – Contact Management',
+    '/admin/announcements': 'IJCTM – Announcements',
+    '/admin/media': 'IJCTM – Media Management',
+    '/admin/seo': 'IJCTM – SEO Management',
+    '/admin/settings': 'IJCTM – Site Settings',
+    '/admin/users': 'IJCTM – User Management',
+    '/admin/profile': 'IJCTM – Profile',
+  };
+  if (titles[pathname]) return titles[pathname];
+  if (/^\/admin\/journals\/[^/]+$/.test(pathname)) return 'IJCTM – Journal Management';
+  return 'IJCTM Admin Dashboard';
+}
+
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    document.title = getAdminPageTitle(location.pathname);
+  }, [location.pathname]);
   const [collapsed, setCollapsed] = useState(false);
   const [notifications, setNotifications] = useState(EMPTY_COUNTS);
   const reqSeqRef = useRef(0);
@@ -135,15 +170,19 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-gray-100">
       <div className="flex">
         <aside className={`bg-white border-r border-gray-200 min-h-screen sticky top-0 self-start transition-all ${collapsed ? 'w-[76px]' : 'w-[290px]'}`}>
-          <div className="h-16 px-4 border-b border-gray-200 flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-brand-500 text-white font-extrabold flex items-center justify-center">S3</div>
+          <div className={`border-b border-gray-200 flex items-center gap-3 ${collapsed ? 'flex-col px-2 py-3' : 'h-16 px-4'}`}>
+            <img
+              src="/ijctm-logo.jpg"
+              alt="IJCTM Logo"
+              className="h-10 w-auto max-w-[52px] object-contain rounded-sm shrink-0 bg-white"
+            />
             {!collapsed && (
-              <div>
-                <p className="font-bold text-gray-900 leading-tight">S3 Publications</p>
+              <div className="min-w-0">
+                <p className="font-bold text-brand-800 text-lg leading-tight">IJCTM</p>
                 <p className="text-xs text-gray-500">Admin Panel</p>
               </div>
             )}
-            <button onClick={() => setCollapsed(v => !v)} className="p-2 rounded-md hover:bg-gray-100 text-gray-600 ml-auto">
+            <button onClick={() => setCollapsed(v => !v)} className={`p-2 rounded-md hover:bg-gray-100 text-gray-600 ${collapsed ? '' : 'ml-auto'}`}>
               {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
             </button>
           </div>
@@ -180,9 +219,9 @@ export default function AdminLayout() {
 
         <div className="flex-1 min-w-0">
           <header className="h-16 bg-white border-b border-gray-200 sticky top-0 z-20 px-6 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-sm text-gray-500">S3 Publications — IJCTM</p>
-              <p className="font-semibold text-gray-900">IJCTM Journal Management System</p>
+            <div className="min-w-0">
+              <p className="font-semibold text-gray-900">IJCTM — Admin Dashboard</p>
+              <p className="text-xs sm:text-sm text-gray-500 truncate">International Journal of Computational Techniques and Methods</p>
             </div>
             <div className="flex items-center gap-4">
               <div className="text-right hidden sm:block">

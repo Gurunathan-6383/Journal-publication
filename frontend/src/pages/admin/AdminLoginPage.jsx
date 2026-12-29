@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { BookOpen, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export default function AdminLoginPage() {
@@ -10,6 +10,10 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    document.title = 'IJCTM Admin Login';
+  }, []);
 
   if (isAuthenticated) return <Navigate to="/admin/dashboard" replace />;
 
@@ -29,16 +33,23 @@ export default function AdminLoginPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-brand-500 text-white flex items-center justify-center mx-auto shadow-sm">
-            <BookOpen size={28} />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold text-gray-900"><span className="text-brand-600">S3</span> Publications</h1>
-          <p className="text-gray-500 mt-1">Admin Dashboard Login</p>
+          <img
+            src="/ijctm-logo.jpg"
+            alt="IJCTM Logo"
+            className="h-16 w-auto object-contain mx-auto rounded-md"
+          />
+          <h1 className="mt-4 text-2xl sm:text-3xl font-bold text-gray-900">
+            <span className="text-brand-800">IJCTM</span> Admin Login
+          </h1>
+          <p className="mt-2 text-sm font-medium text-gray-600 leading-snug">
+            International Journal of Computational Techniques and Methods
+          </p>
         </div>
         <form onSubmit={onSubmit} className="bg-white border border-gray-200 rounded-2xl shadow-soft p-7 space-y-5">
+          <p className="text-sm text-gray-600 -mt-1">Sign in to access the IJCTM Admin Panel.</p>
           <div>
             <label className="label">Email Address</label>
-            <input type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="admin@s3technologies.in" />
+            <input type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="admin@ijctm.org" />
           </div>
           <div>
             <label className="label">Password</label>

@@ -38,6 +38,8 @@ router.put('/:journalId/volumes/:volumeId', uploadImage.single('cover_image'), c
 router.delete('/:journalId/volumes/:volumeId', ctrl.deleteVolume);
 
 // Issues
+router.get('/:journalId/issues', ctrl.listAllIssues);
+router.put('/:journalId/issues/reorder', ctrl.reorderIssues);
 router.get('/:journalId/volumes/:volumeId/issues', ctrl.listIssues);
 router.post('/:journalId/volumes/:volumeId/issues', ctrl.createIssue);
 router.put('/:journalId/volumes/:volumeId/issues/:issueId', ctrl.updateIssue);
