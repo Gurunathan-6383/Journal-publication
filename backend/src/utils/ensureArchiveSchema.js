@@ -12,6 +12,7 @@ const ARCHIVE_COLUMNS = [
   ['articles', 'content', '`content` LONGTEXT NULL'],
   ['articles', 'sort_order', '`sort_order` INT NOT NULL DEFAULT 0'],
   ['articles', 'allow_export', '`allow_export` TINYINT(1) NOT NULL DEFAULT 0'],
+  ['articles', 'word_path', '`word_path` VARCHAR(500) NULL'],
 ];
 
 let ensured = false;

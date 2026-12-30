@@ -76,6 +76,7 @@ function emptyArticleForm(volumeId = '', issueId = '', sortOrder = 1) {
     allow_export: 1,
     sort_order: sortOrder,
     pdf_path: '',
+    word_path: '',
   };
 }
 
@@ -123,12 +124,16 @@ export default function ArchivesAdmin() {
   const [authors, setAuthors] = useState([{ name: '', affiliation: '', email: '', is_corresponding: false }]);
   const [pdfFile, setPdfFile] = useState(null);
   const [removePdf, setRemovePdf] = useState(false);
+  const [wordFile, setWordFile] = useState(null);
+  const [removeWord, setRemoveWord] = useState(false);
 
   const [previewArticle, setPreviewArticle] = useState(null);
   const [pdfModalArticle, setPdfModalArticle] = useState(null);
   const [pdfModalFile, setPdfModalFile] = useState(null);
+  const [pdfModalWordFile, setPdfModalWordFile] = useState(null);
   const [pdfModalAllowExport, setPdfModalAllowExport] = useState(false);
   const [pdfModalRemove, setPdfModalRemove] = useState(false);
+  const [pdfModalRemoveWord, setPdfModalRemoveWord] = useState(false);
   const [doiModalArticle, setDoiModalArticle] = useState(null);
   const [doiForm, setDoiForm] = useState({ doi: '', doi_url: '' });
 
@@ -458,6 +463,8 @@ export default function ArchivesAdmin() {
     setAuthors([{ name: '', affiliation: '', email: '', is_corresponding: false }]);
     setPdfFile(null);
     setRemovePdf(false);
+    setWordFile(null);
+    setRemoveWord(false);
     setArticleModal(true);
   };
 
@@ -486,6 +493,7 @@ export default function ArchivesAdmin() {
       allow_export: Number(a.allow_export) ? 1 : 0,
       sort_order: Number(a.sort_order || 0),
       pdf_path: a.pdf_path || '',
+      word_path: a.word_path || '',
     });
     setAuthors(
       a.authors?.length
@@ -494,6 +502,8 @@ export default function ArchivesAdmin() {
     );
     setPdfFile(null);
     setRemovePdf(false);
+    setWordFile(null);
+    setRemoveWord(false);
     setArticleModal(true);
   };
 
@@ -556,6 +566,8 @@ export default function ArchivesAdmin() {
       fd.append('authors', JSON.stringify(cleanAuthors));
       if (pdfFile) fd.append('pdf_file', pdfFile);
       else if (removePdf) fd.append('remove_pdf', '1');
+      if (wordFile) fd.append('word_file', wordFile);
+      else if (removeWord) fd.append('remove_word', '1');
 
       if (editingArticle) {
         await api.put(`/admin/articles/${editingArticle.id}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
@@ -608,8 +620,10 @@ export default function ArchivesAdmin() {
   const openPdfModal = (a) => {
     setPdfModalArticle(a);
     setPdfModalFile(null);
+    setPdfModalWordFile(null);
     setPdfModalAllowExport(Boolean(Number(a.allow_export)));
     setPdfModalRemove(false);
+    setPdfModalRemoveWord(false);
   };
 
   const savePdfModal = async (e) => {
@@ -621,12 +635,14 @@ export default function ArchivesAdmin() {
       fd.append('allow_export', pdfModalAllowExport ? '1' : '0');
       if (pdfModalFile) fd.append('pdf_file', pdfModalFile);
       else if (pdfModalRemove) fd.append('remove_pdf', '1');
+      if (pdfModalWordFile) fd.append('word_file', pdfModalWordFile);
+      else if (pdfModalRemoveWord) fd.append('remove_word', '1');
       await api.put(`/admin/articles/${pdfModalArticle.id}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-      toast.success('PDF settings saved.');
+      toast.success('Article files saved.');
       setPdfModalArticle(null);
       await loadData();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to update PDF.');
+      toast.error(err?.response?.data?.message || 'Failed to update article files.');
     } finally {
       setSaving(false);
     }
@@ -1056,10 +1072,13 @@ export default function ArchivesAdmin() {
                       <td className="td text-xs text-gray-700 whitespace-nowrap">
                         <div>{vol ? volumeLabel(vol) : (a.volume_number ? `Volume ${a.volume_number}` : '-')}</div>
                         <div className="text-gray-500 mt-0.5">{iss ? issueLabel(iss) : (a.issue_number ? `Issue ${a.issue_number}` : 'No Issue')}</div>
-                        <div className="mt-1">
+                        <div className="mt-1 flex flex-col gap-0.5">
                           {a.pdf_path
                             ? <a href={assetUrl(a.pdf_path)} target="_blank" rel="noreferrer" className="text-brand-700 hover:underline font-medium">PDF attached</a>
                             : <span className="text-gray-400">No PDF</span>}
+                          {a.word_path
+                            ? <a href={assetUrl(a.word_path)} target="_blank" rel="noreferrer" className="text-brand-700 hover:underline font-medium">Word attached</a>
+                            : <span className="text-gray-400">No Word</span>}
                         </div>
                       </td>
                       <td className="td text-gray-700">
@@ -1085,8 +1104,8 @@ export default function ArchivesAdmin() {
                           <button type="button" className={btnToggle} onClick={() => toggleArticlePublish(a)}>
                             {a.status === 'published' ? 'Unpublish' : 'Publish'}
                           </button>
-                          <button type="button" className={btnNeutral} onClick={() => openPdfModal(a)} title="Upload / Replace PDF">
-                            <Upload size={12} /> PDF
+                          <button type="button" className={btnNeutral} onClick={() => openPdfModal(a)} title="Upload / Replace Files">
+                            <Upload size={12} /> Files
                           </button>
                           <button type="button" className={btnNeutral} onClick={() => openDoiModal(a)} title="Manage DOI">
                             <Link2 size={12} /> DOI
@@ -1364,23 +1383,43 @@ export default function ArchivesAdmin() {
               <RichTextEditor value={articleForm.content} onChange={(v) => handleArticleField('content', v)} minHeight={220} />
               <p className="text-xs text-gray-500 mt-1">Optional. Displayed on the article&apos;s full-text page when entered.</p>
             </div>
-            <div className="border border-gray-200 rounded-lg p-4 bg-gray-50/60">
-              <label className="admin-label">Upload Article PDF</label>
-              {articleForm.pdf_path && !pdfFile && !removePdf && (
-                <p className="text-sm mb-2 flex flex-wrap items-center gap-3">
-                  <span className="text-gray-600">Current PDF:</span>
-                  <a href={assetUrl(articleForm.pdf_path)} target="_blank" rel="noreferrer" className="text-brand-700 underline font-medium">View Current PDF</a>
-                  <button type="button" onClick={() => setRemovePdf(true)} className="text-xs text-red-600 font-semibold hover:underline">Remove PDF</button>
-                </p>
-              )}
-              {removePdf && !pdfFile && (
-                <p className="text-sm mb-2 text-amber-700 flex items-center gap-2">
-                  Current PDF will be removed on save.
-                  <button type="button" onClick={() => setRemovePdf(false)} className="text-xs font-semibold text-brand-700 underline">Undo</button>
-                </p>
-              )}
-              <input type="file" accept="application/pdf" onChange={(e) => { setPdfFile(e.target.files?.[0] || null); if (e.target.files?.[0]) setRemovePdf(false); }} className="block w-full text-sm" />
-              {pdfFile && <p className="text-xs text-green-700 mt-1">Selected: {pdfFile.name} (will replace current PDF on save)</p>}
+            <div className="border border-gray-200 rounded-lg p-4 bg-gray-50/60 space-y-4">
+              <div>
+                <label className="admin-label">Upload Article PDF</label>
+                {articleForm.pdf_path && !pdfFile && !removePdf && (
+                  <p className="text-sm mb-2 flex flex-wrap items-center gap-3">
+                    <span className="text-gray-600">Current PDF:</span>
+                    <a href={assetUrl(articleForm.pdf_path)} target="_blank" rel="noreferrer" className="text-brand-700 underline font-medium">View Current PDF</a>
+                    <button type="button" onClick={() => setRemovePdf(true)} className="text-xs text-red-600 font-semibold hover:underline">Remove PDF</button>
+                  </p>
+                )}
+                {removePdf && !pdfFile && (
+                  <p className="text-sm mb-2 text-amber-700 flex items-center gap-2">
+                    Current PDF will be removed on save.
+                    <button type="button" onClick={() => setRemovePdf(false)} className="text-xs font-semibold text-brand-700 underline">Undo</button>
+                  </p>
+                )}
+                <input type="file" accept="application/pdf,.pdf" onChange={(e) => { setPdfFile(e.target.files?.[0] || null); if (e.target.files?.[0]) setRemovePdf(false); }} className="block w-full text-sm" />
+                {pdfFile && <p className="text-xs text-green-700 mt-1">Selected: {pdfFile.name} (will replace current PDF on save)</p>}
+              </div>
+              <div className="pt-4 border-t border-gray-200">
+                <label className="admin-label">Upload Article Word Document</label>
+                {articleForm.word_path && !wordFile && !removeWord && (
+                  <p className="text-sm mb-2 flex flex-wrap items-center gap-3">
+                    <span className="text-gray-600">Current Word file:</span>
+                    <a href={assetUrl(articleForm.word_path)} target="_blank" rel="noreferrer" className="text-brand-700 underline font-medium">View Current Word Document</a>
+                    <button type="button" onClick={() => setRemoveWord(true)} className="text-xs text-red-600 font-semibold hover:underline">Remove Word</button>
+                  </p>
+                )}
+                {removeWord && !wordFile && (
+                  <p className="text-sm mb-2 text-amber-700 flex items-center gap-2">
+                    Current Word document will be removed on save.
+                    <button type="button" onClick={() => setRemoveWord(false)} className="text-xs font-semibold text-brand-700 underline">Undo</button>
+                  </p>
+                )}
+                <input type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(e) => { setWordFile(e.target.files?.[0] || null); if (e.target.files?.[0]) setRemoveWord(false); }} className="block w-full text-sm" />
+                {wordFile && <p className="text-xs text-green-700 mt-1">Selected: {wordFile.name} (will replace current Word document on save)</p>}
+              </div>
             </div>
           </section>
 
@@ -1481,7 +1520,12 @@ export default function ArchivesAdmin() {
             <div className="flex flex-wrap gap-3 pt-3 border-t border-gray-200">
               {previewArticle.pdf_path && (
                 <a href={assetUrl(previewArticle.pdf_path)} target="_blank" rel="noreferrer" className="btn-primary text-sm inline-flex items-center gap-2">
-                  <Upload size={14} /> View PDF {Number(previewArticle.allow_export) ? '' : '(PDF download disabled publicly)'}
+                  <FileText size={14} /> View PDF {Number(previewArticle.allow_export) ? '' : '(download disabled publicly)'}
+                </a>
+              )}
+              {previewArticle.word_path && (
+                <a href={assetUrl(previewArticle.word_path)} target="_blank" rel="noreferrer" className="btn-outline text-sm inline-flex items-center gap-2">
+                  <FileText size={14} /> View Word Document {Number(previewArticle.allow_export) ? '' : '(download disabled publicly)'}
                 </a>
               )}
               {previewArticle.status === 'published' && previewArticle.slug && (
@@ -1494,12 +1538,13 @@ export default function ArchivesAdmin() {
         )}
       </Modal>
 
-      {/* ==================== PDF QUICK MODAL ==================== */}
-      <Modal open={Boolean(pdfModalArticle)} title="Upload / Replace Article PDF" onClose={() => setPdfModalArticle(null)} maxWidth="max-w-lg">
+      {/* ==================== FILES QUICK MODAL ==================== */}
+      <Modal open={Boolean(pdfModalArticle)} title="Upload / Replace Article Files" onClose={() => setPdfModalArticle(null)} maxWidth="max-w-lg">
         {pdfModalArticle && (
           <form onSubmit={savePdfModal} className="space-y-4">
             <p className="text-sm text-gray-700 font-medium line-clamp-2">{pdfModalArticle.title}</p>
-            <div className="border border-gray-200 rounded-lg p-3 bg-gray-50 text-sm">
+
+            <div className="border border-gray-200 rounded-lg p-3 bg-gray-50 text-sm space-y-2">
               {pdfModalArticle.pdf_path ? (
                 <p className="flex items-center justify-between gap-3 flex-wrap">
                   <span className="text-gray-600">PDF is currently uploaded.</span>
@@ -1508,24 +1553,48 @@ export default function ArchivesAdmin() {
               ) : (
                 <p className="text-gray-500">No PDF uploaded for this article yet.</p>
               )}
+              {pdfModalArticle.word_path ? (
+                <p className="flex items-center justify-between gap-3 flex-wrap">
+                  <span className="text-gray-600">Word document is currently uploaded.</span>
+                  <a href={assetUrl(pdfModalArticle.word_path)} target="_blank" rel="noreferrer" className="text-brand-700 font-semibold hover:underline">Open Current Word Document</a>
+                </p>
+              ) : (
+                <p className="text-gray-500">No Word document uploaded for this article yet.</p>
+              )}
             </div>
+
             <div>
               <label className="admin-label">Choose PDF File (Upload / Replace)</label>
-              <input type="file" accept="application/pdf" onChange={(e) => { setPdfModalFile(e.target.files?.[0] || null); if (e.target.files?.[0]) setPdfModalRemove(false); }} className="block w-full text-sm" />
+              <input type="file" accept="application/pdf,.pdf" onChange={(e) => { setPdfModalFile(e.target.files?.[0] || null); if (e.target.files?.[0]) setPdfModalRemove(false); }} className="block w-full text-sm" />
+              {pdfModalFile && <p className="text-xs text-green-700 mt-1">Selected: {pdfModalFile.name}</p>}
             </div>
-            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-              <input type="checkbox" checked={pdfModalAllowExport} onChange={(e) => setPdfModalAllowExport(e.target.checked)} className="h-4 w-4 rounded border-gray-300 text-brand-600" />
-              Enable PDF Download on public archive
-            </label>
             {pdfModalArticle.pdf_path && !pdfModalFile && (
               <label className="flex items-center gap-2 text-sm text-red-600 cursor-pointer">
                 <input type="checkbox" checked={pdfModalRemove} onChange={(e) => setPdfModalRemove(e.target.checked)} className="h-4 w-4 rounded border-gray-300 text-red-600" />
                 Remove current PDF
               </label>
             )}
+
+            <div className="pt-3 border-t border-gray-200">
+              <label className="admin-label">Choose Word Document (Upload / Replace)</label>
+              <input type="file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(e) => { setPdfModalWordFile(e.target.files?.[0] || null); if (e.target.files?.[0]) setPdfModalRemoveWord(false); }} className="block w-full text-sm" />
+              {pdfModalWordFile && <p className="text-xs text-green-700 mt-1">Selected: {pdfModalWordFile.name}</p>}
+            </div>
+            {pdfModalArticle.word_path && !pdfModalWordFile && (
+              <label className="flex items-center gap-2 text-sm text-red-600 cursor-pointer">
+                <input type="checkbox" checked={pdfModalRemoveWord} onChange={(e) => setPdfModalRemoveWord(e.target.checked)} className="h-4 w-4 rounded border-gray-300 text-red-600" />
+                Remove current Word document
+              </label>
+            )}
+
+            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer pt-2 border-t border-gray-200">
+              <input type="checkbox" checked={pdfModalAllowExport} onChange={(e) => setPdfModalAllowExport(e.target.checked)} className="h-4 w-4 rounded border-gray-300 text-brand-600" />
+              Enable file download on public archive
+            </label>
+
             <div className="flex justify-end gap-3 pt-2 border-t border-gray-200">
               <button type="button" className="btn-secondary" onClick={() => setPdfModalArticle(null)}>Cancel</button>
-              <button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Saving...' : 'Save PDF Settings'}</button>
+              <button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Saving...' : 'Save File Settings'}</button>
             </div>
           </form>
         )}

@@ -92,6 +92,29 @@ function resolvePages(b, existingPages) {
   return existingPages;
 }
 
+function pickUploadFile(req, field) {
+  if (req.files && !Array.isArray(req.files) && req.files[field] && req.files[field][0]) return req.files[field][0];
+  if (field === 'pdf_file' && req.file) return req.file; // legacy single-upload
+  return null;
+}
+
+function assertArticleFileType(file, kind) {
+  if (!file) return;
+  const mime = String(file.mimetype || '').toLowerCase();
+  const name = String(file.originalname || '').toLowerCase();
+  if (kind === 'pdf') {
+    const ok = mime === 'application/pdf' || name.endsWith('.pdf');
+    if (!ok) throw new AppError('Article PDF must be a .pdf file.', 400);
+    return;
+  }
+  if (kind === 'word') {
+    const ok = mime === 'application/msword'
+      || mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      || name.endsWith('.doc') || name.endsWith('.docx');
+    if (!ok) throw new AppError('Article Word document must be a .doc or .docx file.', 400);
+  }
+}
+
 async function resolvePlacement(journalIdInput, volumeIdInput, issueIdInput, old = null) {
   const journalId = journalIdInput !== undefined && journalIdInput !== null && journalIdInput !== ''
     ? Number(journalIdInput)
@@ -267,7 +290,12 @@ exports.create = asyncHandler(async (req, res) => {
   await assertNoDuplicateArticle(journalId, doi, title, issueId);
 
   const slug = await buildUniqueSlug(journalId, b.slug || title);
-  const pdfPath = req.file ? toPublicPath(req.file) : (b.pdf_path || null);
+  const pdfFile = pickUploadFile(req, 'pdf_file');
+  const wordFile = pickUploadFile(req, 'word_file');
+  assertArticleFileType(pdfFile, 'pdf');
+  assertArticleFileType(wordFile, 'word');
+  const pdfPath = pdfFile ? toPublicPath(pdfFile) : (b.pdf_path || null);
+  const wordPath = wordFile ? toPublicPath(wordFile) : (b.word_path || null);
   const allowExport = b.allow_export !== undefined ? toBool01(b.allow_export, 0) : 0;
   const status = normalizeStatus(b.status, 'published');
   const doiUrl = b.doi_url !== undefined && String(b.doi_url || '').trim()
@@ -278,8 +306,8 @@ exports.create = asyncHandler(async (req, res) => {
   const result = await query(
     `INSERT INTO articles
      (journal_id, volume_id, issue_id, title, slug, article_type, abstract, keywords, doi, doi_url, pages,
-      received_date, revised_date, accepted_date, published_date, content, pdf_path, status, is_featured, allow_export, sort_order)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      received_date, revised_date, accepted_date, published_date, content, pdf_path, word_path, status, is_featured, allow_export, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       journalId, volumeId, issueId, title, slug,
       b.article_type ? String(b.article_type).trim() : 'Research Article',
@@ -288,7 +316,7 @@ exports.create = asyncHandler(async (req, res) => {
       doi, doiUrl, pages,
       cleanDate(b.received_date, null), cleanDate(b.revised_date, null), cleanDate(b.accepted_date, null), cleanDate(b.published_date, null),
       b.content !== undefined && b.content !== '' ? plainTextToHtml(b.content) : null,
-      pdfPath, status, toBool01(b.is_featured, 0), allowExport,
+      pdfPath, wordPath, status, toBool01(b.is_featured, 0), allowExport,
       b.sort_order !== undefined && b.sort_order !== '' ? Number(b.sort_order) || 0 : 0,
     ]
   );
@@ -326,9 +354,18 @@ exports.update = asyncHandler(async (req, res) => {
     slug = await buildUniqueSlug(journalId, b.slug, id);
   }
 
-  const pdfPath = req.file
-    ? toPublicPath(req.file)
+  const pdfFile = pickUploadFile(req, 'pdf_file');
+  const wordFile = pickUploadFile(req, 'word_file');
+  assertArticleFileType(pdfFile, 'pdf');
+  assertArticleFileType(wordFile, 'word');
+
+  const pdfPath = pdfFile
+    ? toPublicPath(pdfFile)
     : (toBool(b.remove_pdf, false) ? null : (b.pdf_path !== undefined ? (b.pdf_path || null) : old.pdf_path));
+
+  const wordPath = wordFile
+    ? toPublicPath(wordFile)
+    : (toBool(b.remove_word, false) ? null : (b.word_path !== undefined ? (b.word_path || null) : old.word_path));
 
   const allowExport = b.allow_export !== undefined && b.allow_export !== ''
     ? toBool01(b.allow_export, 0)
@@ -345,7 +382,7 @@ exports.update = asyncHandler(async (req, res) => {
     `UPDATE articles SET
        journal_id=?, volume_id=?, issue_id=?, title=?, slug=?, article_type=?, abstract=?, keywords=?,
        doi=?, doi_url=?, pages=?, received_date=?, revised_date=?, accepted_date=?, published_date=?,
-       content=?, pdf_path=?, status=?, is_featured=?, allow_export=?, sort_order=?
+       content=?, pdf_path=?, word_path=?, status=?, is_featured=?, allow_export=?, sort_order=?
      WHERE id=?`,
     [
       journalId, volumeId, issueId, title, slug,
@@ -359,6 +396,7 @@ exports.update = asyncHandler(async (req, res) => {
       cleanDate(b.published_date, old.published_date),
       b.content !== undefined ? (b.content !== '' ? plainTextToHtml(b.content) : null) : old.content,
       pdfPath,
+      wordPath,
       normalizeStatus(b.status, old.status),
       b.is_featured !== undefined ? toBool01(b.is_featured, 0) : (old.is_featured ? 1 : 0),
       allowExport,

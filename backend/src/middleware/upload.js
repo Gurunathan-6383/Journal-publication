@@ -116,6 +116,7 @@ function createUploader({ subdir, allowed, maxSizeMB = 10 }) {
 const uploadImage = createUploader({ subdir: 'images', allowed: IMAGE_TYPES, maxSizeMB: 5 });
 const uploadPdf = createUploader({ subdir: 'documents', allowed: new Set(['application/pdf']), maxSizeMB: 20 });
 const uploadDocument = createUploader({ subdir: 'documents', allowed: new Set([...DOC_TYPES, ...IMAGE_TYPES]), maxSizeMB: 20 });
+const uploadArticleFiles = createUploader({ subdir: 'documents', allowed: new Set([...DOC_TYPES]), maxSizeMB: 20 });
 
 function toPublicPath(file) {
   if (!file) return null;
@@ -126,4 +127,4 @@ function toPublicPath(file) {
   return `/${rel}`;
 }
 
-module.exports = { uploadImage, uploadPdf, uploadDocument, toPublicPath, UPLOAD_ROOT, isCloudinaryConfigured };
+module.exports = { uploadImage, uploadPdf, uploadDocument, uploadArticleFiles, toPublicPath, UPLOAD_ROOT, isCloudinaryConfigured };

@@ -5,6 +5,7 @@ import api, { assetUrl } from '../api/client';
 import Seo from '../components/Seo';
 import Loading from '../components/ui/Loading';
 import SafeHtml from '../components/SafeHtml';
+import ArticleDownloadMenu from '../components/ArticleDownloadMenu';
 import { formatArchiveDate, resolveDoiUrl } from '../utils/archiveFormat';
 
 export default function ArticlePage() {
@@ -115,11 +116,7 @@ export default function ArticlePage() {
             )}
 
             <div className="mt-8 flex flex-wrap gap-4">
-              {article.pdf_path && (Number(article.allow_export) === 1 || allowExport) && (
-                <a href={assetUrl(article.pdf_path)} target="_blank" rel="noreferrer" className="btn-primary">
-                  <Download size={18} /> Download PDF
-                </a>
-              )}
+              <ArticleDownloadMenu article={article} globalAllowExport={allowExport} size="lg" />
               {allowExport && (!article.status || article.status === 'published') && (
                 <button
                   type="button"

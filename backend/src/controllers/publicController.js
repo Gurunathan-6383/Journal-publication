@@ -40,7 +40,7 @@ exports.getHome = asyncHandler(async (req, res) => {
      FROM journals WHERE is_active = 1 ORDER BY created_at DESC LIMIT 12`
   );
   const latestArticles = await query(
-    `SELECT a.id, a.title, a.slug, a.article_type, a.doi, a.published_date, a.received_date, a.accepted_date, a.abstract, a.pdf_path,
+    `SELECT a.id, a.title, a.slug, a.article_type, a.doi, a.published_date, a.received_date, a.accepted_date, a.abstract, a.pdf_path, a.word_path,
             j.name AS journal_name, j.slug AS journal_slug,
             v.volume_number, i.issue_number
      FROM articles a
@@ -107,7 +107,7 @@ exports.getJournalBySlug = asyncHandler(async (req, res) => {
   const articles = await query(
     `SELECT a.id, a.title, a.slug, a.article_type, a.abstract, a.keywords, a.doi, a.doi_url, a.pages,
             a.received_date, a.revised_date, a.accepted_date, a.published_date, a.created_at, a.sort_order,
-            a.pdf_path, a.allow_export, a.volume_id, a.issue_id, a.status, a.journal_id,
+            a.pdf_path, a.word_path, a.allow_export, a.volume_id, a.issue_id, a.status, a.journal_id,
             j.name AS journal_name, j.slug AS journal_slug,
             v.volume_number, v.year AS volume_year, v.display_name AS volume_display_name,
             i.issue_number, i.title AS issue_title, i.period AS issue_period, i.year AS issue_year
@@ -229,7 +229,7 @@ exports.getVolumeArchive = asyncHandler(async (req, res) => {
   const articles = await query(
     `SELECT a.id, a.title, a.slug, a.article_type, a.abstract, a.keywords, a.doi, a.doi_url, a.pages,
             a.received_date, a.revised_date, a.accepted_date, a.published_date, a.created_at, a.sort_order,
-            a.pdf_path, a.allow_export, a.volume_id, a.issue_id, a.status, a.journal_id,
+            a.pdf_path, a.word_path, a.allow_export, a.volume_id, a.issue_id, a.status, a.journal_id,
             j.name AS journal_name, j.slug AS journal_slug,
             v.volume_number, v.year AS volume_year, v.display_name AS volume_display_name,
             i.issue_number, i.title AS issue_title, i.period AS issue_period, i.year AS issue_year

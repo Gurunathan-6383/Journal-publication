@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Download, FileText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, FileText } from 'lucide-react';
 import api, { assetUrl } from '../api/client';
 import JournalSidebar from './JournalSidebar';
+import ArticleDownloadMenu from './ArticleDownloadMenu';
 import SafeHtml from './SafeHtml';
 import { formatArchiveDate as formatDate, getJournalDisplayName, volumeLabel as volumeTitle, issueLabel as issueTitle, resolveDoiUrl, displayText } from '../utils/archiveFormat';
 
@@ -113,8 +114,7 @@ export default function ArchivesView({ journal, menu, volumes = [], issues = [],
     return sortArticlesForIssue(filtered);
   }, [publishedArticles, selectedIssue, selectedVolume]);
 
-  const canDownloadPdf = (a) =>
-    Boolean(a.pdf_path) && (Number(a.allow_export) === 1 || a.allow_export === true || globalAllowExport);
+  // Download availability is handled by ArticleDownloadMenu (PDF/Word).
 
   const level = selectedIssue ? 3 : selectedVolume ? 2 : selectedIssueId || selectedVolumeId ? 'missing' : 1;
 
@@ -353,16 +353,7 @@ export default function ArchivesView({ journal, menu, volumes = [], issues = [],
                             >
                               Read More <ArrowRight size={15} />
                             </Link>
-                            {canDownloadPdf(a) && (
-                              <a
-                                href={assetUrl(a.pdf_path)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 rounded-md bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900 transition-colors"
-                              >
-                                <Download size={15} /> Download PDF
-                              </a>
-                            )}
+                            <ArticleDownloadMenu article={a} globalAllowExport={globalAllowExport} />
                           </div>
                         </article>
                       );
