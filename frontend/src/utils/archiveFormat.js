@@ -38,6 +38,13 @@ export function issueLabel(iss) {
   return `Issue ${iss.issue_number}${iss.period ? ` (${iss.period})` : ''}`;
 }
 
+export function displayText(value) {
+  if (value === null || value === undefined) return '';
+  const s = String(value).trim();
+  if (!s || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') return '';
+  return s;
+}
+
 export function resolveDoiUrl(article) {
   if (!article) return '';
   if (article.doi_url && String(article.doi_url).trim()) {

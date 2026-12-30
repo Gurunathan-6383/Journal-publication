@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, Download, FileText } fro
 import api, { assetUrl } from '../api/client';
 import JournalSidebar from './JournalSidebar';
 import SafeHtml from './SafeHtml';
-import { formatArchiveDate as formatDate, getJournalDisplayName, volumeLabel as volumeTitle, issueLabel as issueTitle, resolveDoiUrl } from '../utils/archiveFormat';
+import { formatArchiveDate as formatDate, getJournalDisplayName, volumeLabel as volumeTitle, issueLabel as issueTitle, resolveDoiUrl, displayText } from '../utils/archiveFormat';
 
 function isExportAllowedBySettings(val) {
   return val === true || val === 1 || val === '1' || val === 'true';
@@ -206,7 +206,7 @@ export default function ArchivesView({ journal, menu, volumes = [], issues = [],
                             </div>
                             <div className="min-w-0">
                               <p className="font-bold text-brand-900 text-base">{issueTitle(iss)}</p>
-                              {iss.title && <p className="text-xs text-gray-700 mt-0.5 line-clamp-1">{iss.title}</p>}
+                              {displayText(iss.title) && <p className="text-xs text-gray-700 mt-0.5 line-clamp-1">{displayText(iss.title)}</p>}
                               <p className="text-xs text-gray-500 mt-0.5">
                                 {count} {count === 1 ? 'Published Article' : 'Published Articles'}
                               </p>
@@ -243,7 +243,7 @@ export default function ArchivesView({ journal, menu, volumes = [], issues = [],
                 <h2 className="mt-2 text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
                   {volumeTitle(selectedVolume)} &amp; {issueTitle(selectedIssue)}
                 </h2>
-                {selectedIssue.title && <p className="mt-2 text-base font-medium text-gray-700">{selectedIssue.title}</p>}
+                {displayText(selectedIssue.title) && <p className="mt-2 text-base font-medium text-gray-700">{displayText(selectedIssue.title)}</p>}
                 {selectedIssue.publish_date && (
                   <p className="mt-1.5 text-sm text-gray-500">Issue Publication Date: {formatDate(selectedIssue.publish_date)}</p>
                 )}

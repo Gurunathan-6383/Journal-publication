@@ -390,6 +390,16 @@ function cleanDateOrNull(value, fallback = null) {
   return s;
 }
 
+function cleanOptionalText(value, fallback = null) {
+  if (value === undefined) return fallback;
+  if (value === null) return null;
+  const s = String(value).trim();
+  if (!s) return null;
+  const lower = s.toLowerCase();
+  if (lower === 'null' || lower === 'undefined') return null;
+  return s;
+}
+
 function defaultVolumeLabel(number, year) {
   return `Volume ${number}${year ? ` (${year})` : ''}`;
 }
@@ -587,7 +597,7 @@ exports.createIssue = asyncHandler(async (req, res) => {
   const result = await query(
     `INSERT INTO issues (journal_id, volume_id, issue_number, title, period, year, publish_date, is_published, sort_order)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [journalId, volumeId, issueNumber, b.title ? String(b.title).trim() : null, cleanPeriod(b), year, cleanDateOrNull(b.publish_date, null), toBool01(b.is_published, 1), sortOrder]
+    [journalId, volumeId, issueNumber, cleanOptionalText(b.title, null), cleanPeriod(b), year, cleanDateOrNull(b.publish_date, null), toBool01(b.is_published, 1), sortOrder]
   );
   const rows = await query('SELECT * FROM issues WHERE id=?', [result.insertId]);
   res.status(201).json({ success: true, issue: rows[0] });
@@ -619,7 +629,7 @@ exports.updateIssue = asyncHandler(async (req, res) => {
     `UPDATE issues SET volume_id=?, issue_number=?, title=?, period=?, year=?, publish_date=?, is_published=?, sort_order=? WHERE id=? AND journal_id=?`,
     [
       nextVolumeId, issueNumber,
-      b.title !== undefined ? (String(b.title).trim() || null) : old.title,
+      b.title !== undefined ? cleanOptionalText(b.title, null) : cleanOptionalText(old.title, null),
       cleanPeriod(b, old), nextYear,
       b.publish_date !== undefined ? cleanDateOrNull(b.publish_date, null) : old.publish_date,
       nextPublished, nextSortOrder, issueId, journalId

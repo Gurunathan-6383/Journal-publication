@@ -10,7 +10,7 @@ import Modal from '../../components/ui/Modal';
 import RichTextEditor from '../../components/RichTextEditor';
 import SafeHtml from '../../components/SafeHtml';
 import {
-  formatArchiveDate, getJournalDisplayName, volumeLabel, issueLabel, resolveDoiUrl,
+  formatArchiveDate, getJournalDisplayName, volumeLabel, issueLabel, resolveDoiUrl, displayText,
 } from '../../utils/archiveFormat';
 
 const ISSUE_PERIODS = ['January–June', 'July–December'];
@@ -370,7 +370,7 @@ export default function ArchivesAdmin() {
     setIssueForm({
       volume_id: String(iss.volume_id || ''),
       issue_number: iss.issue_number || '',
-      title: iss.title || '',
+      title: displayText(iss.title),
       periodSelect: !period ? '' : (isPreset ? period : 'Custom'),
       periodCustom: !period || isPreset ? '' : period,
       year: iss.year || iss.volume_year || '',
@@ -391,7 +391,7 @@ export default function ArchivesAdmin() {
       const payload = {
         volume_id: Number(issueForm.volume_id),
         issue_number: String(issueForm.issue_number).trim(),
-        title: issueForm.title || null,
+        title: displayText(issueForm.title) || null,
         period: period || '',
         year: issueForm.year === '' ? null : Number(issueForm.year),
         publish_date: issueForm.publish_date || '',
@@ -920,7 +920,7 @@ export default function ArchivesAdmin() {
                     <tr key={iss.id} className="hover:bg-gray-50/70">
                       <td className="td">
                         <div className="font-semibold text-gray-900">{issueLabel(iss)}</div>
-                        {iss.title && <div className="text-xs text-gray-600 mt-0.5">{iss.title}</div>}
+                        {displayText(iss.title) && <div className="text-xs text-gray-600 mt-0.5">{displayText(iss.title)}</div>}
                         {iss.publish_date && <div className="text-xs text-gray-500 mt-0.5">Published: {formatArchiveDate(iss.publish_date)}</div>}
                       </td>
                       <td className="td text-sm text-gray-700">
